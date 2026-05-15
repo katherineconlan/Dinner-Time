@@ -825,12 +825,10 @@ export default function FindDinnerScreen() {
       width: 72,
       height: 72,
       borderRadius: 24,
-      backgroundColor: colors.secondary,
       alignItems: "center",
       justifyContent: "center",
       marginBottom: 20,
-      borderWidth: 1.5,
-      borderColor: colors.border,
+      overflow: "hidden",
     },
     landingTitle: {
       fontSize: 34,
@@ -924,7 +922,14 @@ export default function FindDinnerScreen() {
       <View style={styles.landingContainer}>
         <View style={styles.landingTop}>
           <View style={styles.landingIconWrap}>
-            <Feather name="sun" size={32} color={colors.primary} />
+            <LinearGradient
+              colors={["#C97048", "#9E4A2C"]}
+              start={{ x: 0.2, y: 0 }}
+              end={{ x: 0.8, y: 1 }}
+              style={{ width: 72, height: 72, alignItems: "center", justifyContent: "center" }}
+            >
+              <Feather name="sun" size={32} color="#FFF8F0" />
+            </LinearGradient>
           </View>
           <Text style={styles.landingTitle}>What's For Dinner?</Text>
           <Text style={styles.landingSubtitle}>Simple meal ideas from what you already have.</Text>
