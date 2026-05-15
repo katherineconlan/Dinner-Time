@@ -1200,7 +1200,7 @@ export default function FindDinnerScreen() {
                 <Text style={styles.inputLabel}>What ingredients do you have?</Text>
                 <TextInput
                   style={styles.textInput}
-                  placeholder="chicken and rice, broccoli, or just list what you have"
+                  placeholder="chicken and rice, broccoli — list what you have, however you want"
                   placeholderTextColor={colors.mutedForeground}
                   value={ingredients}
                   onChangeText={setIngredients}
