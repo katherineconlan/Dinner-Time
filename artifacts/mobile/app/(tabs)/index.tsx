@@ -387,12 +387,12 @@ export default function FindDinnerScreen() {
     },
     modeTabText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
     card: {
-      backgroundColor: "#FFF4EC",
+      backgroundColor: "#F6E8D6",
       borderRadius: 20,
       padding: 22,
       marginBottom: 16,
       borderWidth: 1.5,
-      borderColor: "#DEC0A8",
+      borderColor: "#D9B99A",
       shadowColor: "#C4663A",
       shadowOpacity: 0.07,
       shadowRadius: 10,
@@ -487,7 +487,7 @@ export default function FindDinnerScreen() {
       marginBottom: 14,
     },
     textInput: {
-      backgroundColor: colors.background,
+      backgroundColor: "#FFFDF9",
       borderRadius: 14,
       borderWidth: 1.5,
       borderColor: colors.border,
