@@ -94,6 +94,8 @@ const RecipeContext = createContext<RecipeContextValue | null>(null);
 const GROCERY_STORAGE_KEY = "@whats_for_dinner_grocery_list";
 const SAVED_MEALS_KEY = "@whats_for_dinner_saved_meals";
 const WEEKLY_PLAN_KEY = "@whats_for_dinner_weekly_plan";
+const MODE_KEY = "@whats_for_dinner_mode";
+const PREFERENCES_KEY = "@whats_for_dinner_preferences";
 
 const EMPTY_PLAN: WeeklyPlan = {
   Monday: null,
@@ -353,6 +355,16 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
         try { setWeeklyPlan({ ...EMPTY_PLAN, ...(JSON.parse(data) as WeeklyPlan) }); } catch { /* ignore */ }
       }
     });
+    AsyncStorage.getItem(MODE_KEY).then((data) => {
+      if (data === "ingredients" || data === "preferences") {
+        setMode(data);
+      }
+    });
+    AsyncStorage.getItem(PREFERENCES_KEY).then((data) => {
+      if (data) {
+        try { setSelectedPreferences(JSON.parse(data) as string[]); } catch { /* ignore */ }
+      }
+    });
   }, []);
 
   const persistGrocery = useCallback((items: GroceryItem[]) => {
@@ -422,10 +434,17 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
     persistGrocery([]);
   }, [persistGrocery]);
 
+  const persistMode = useCallback((m: "ingredients" | "preferences") => {
+    setMode(m);
+    AsyncStorage.setItem(MODE_KEY, m);
+  }, []);
+
   const togglePreference = useCallback((pref: string) => {
-    setSelectedPreferences((prev) =>
-      prev.includes(pref) ? prev.filter((p) => p !== pref) : [...prev, pref]
-    );
+    setSelectedPreferences((prev) => {
+      const updated = prev.includes(pref) ? prev.filter((p) => p !== pref) : [...prev, pref];
+      AsyncStorage.setItem(PREFERENCES_KEY, JSON.stringify(updated));
+      return updated;
+    });
   }, []);
 
   const saveRecipe = useCallback((recipe: Recipe) => {
@@ -511,7 +530,7 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
         removeGroceryItem,
         clearGroceryList,
         mode,
-        setMode,
+        setMode: persistMode,
         ingredients,
         setIngredients,
         selectedPreferences,
