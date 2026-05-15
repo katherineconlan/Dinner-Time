@@ -1306,7 +1306,7 @@ export default function FindDinnerScreen() {
                   onSubmitEditing={() => Keyboard.dismiss()}
                 />
 
-                <Text style={[styles.optionalFieldLabel, { marginTop: 28, marginBottom: 3 }]}>
+                <Text style={[styles.optionalFieldLabel, { marginTop: 28 }]}>
                   <Feather name="star" size={12} color={colors.foreground} />
                   {"  "}Ingredients to prioritize:
                 </Text>
