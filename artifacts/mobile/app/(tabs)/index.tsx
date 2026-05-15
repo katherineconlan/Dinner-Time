@@ -38,6 +38,7 @@ const PREFERENCES = [
   { label: "Pasta", icon: "wind" as const },
   { label: "Soup", icon: "droplet" as const },
   { label: "Salad", icon: "sun" as const },
+  { label: "Creamy", icon: "circle" as const },
 ];
 
 const MORE_PREFERENCES = [
@@ -50,6 +51,8 @@ const MORE_PREFERENCES = [
   { label: "Casserole", icon: "layers" as const },
   { label: "Sandwiches", icon: "minus" as const },
   { label: "Crockpot", icon: "clock" as const },
+  { label: "Pressure cooker", icon: "zap" as const },
+  { label: "Asian-inspired", icon: "compass" as const },
 ];
 
 const PRIORITIZE_CHIPS = ["chicken", "ground beef", "salmon", "pasta", "potatoes", "rice", "beans", "bacon"];
