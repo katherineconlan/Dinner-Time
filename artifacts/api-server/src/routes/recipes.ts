@@ -59,9 +59,9 @@ Each recipe MUST have these exact fields:
 - title: string (short, appealing name)
 - why_it_matches: string (1-2 warm, encouraging sentences about why this is a great choice for tonight)
 - cook_time: string (e.g., "25 minutes", "1 hour 30 minutes")
-- ingredients_user_has: string[] (ingredients from what the user mentioned they have)
-- missing_ingredients: string[] (additional ingredients needed, keep this short)
-- grocery_categories: object with optional keys: produce, protein, dairy, pantry, frozen, other - each is string[]
+- ingredients_user_has: string[] (ingredients from what the user mentioned they have, with approximate quantities when known — e.g. "2 chicken breasts", "1 cup rice")
+- missing_ingredients: string[] (ingredients the user needs to buy, ALWAYS include the quantity and unit — e.g. "2 onions", "1 tbsp olive oil", "3 cloves garlic", "1 lb ground beef", "1 can diced tomatoes". Never list just "onion" — always "1 onion" or "2 onions".)
+- grocery_categories: object with optional keys: produce, protein, dairy, pantry, frozen, other - each is string[] (use the same quantity-included strings as missing_ingredients)
 - steps: string[] (clear, simple step-by-step instructions, 5-8 steps)
 
 Return ONLY a JSON object with this structure:
