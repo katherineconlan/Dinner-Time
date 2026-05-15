@@ -17,6 +17,8 @@ import { MealPickerModal } from "@/components/MealPickerModal";
 import { DAYS, DayName, useRecipes } from "@/context/RecipeContext";
 import { useColors } from "@/hooks/useColors";
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 const DAY_SHORT: Record<DayName, string> = {
   Monday: "MON",
   Tuesday: "TUE",
@@ -347,19 +349,15 @@ export default function PlannerScreen() {
             <Text style={styles.statNumber}>{7 - mealsPlanned}</Text>
             <Text style={styles.statLabel}>Days{"\n"}open</Text>
           </View>
-          <Animated.View
-            style={[{ flex: 1 }, { transform: [{ scale: groceryCardScale }] }]}
+          <AnimatedPressable
+            style={[styles.statCard, { transform: [{ scale: groceryCardScale }] }]}
+            onPress={handleGroceryCardPress}
+            onPressIn={handleGroceryCardPressIn}
+            onPressOut={handleGroceryCardPressOut}
           >
-            <Pressable
-              style={[styles.statCard, { flex: 1 }]}
-              onPress={handleGroceryCardPress}
-              onPressIn={handleGroceryCardPressIn}
-              onPressOut={handleGroceryCardPressOut}
-            >
-              <Text style={styles.statNumber}>{totalMissing}</Text>
-              <Text style={styles.statLabel}>Items{"\n"}to grab</Text>
-            </Pressable>
-          </Animated.View>
+            <Text style={styles.statNumber}>{totalMissing}</Text>
+            <Text style={styles.statLabel}>Items{"\n"}to grab</Text>
+          </AnimatedPressable>
         </View>
 
         {/* Days */}
