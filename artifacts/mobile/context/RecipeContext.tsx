@@ -33,6 +33,27 @@ export interface GroceryItem {
   checked: boolean;
 }
 
+export type DayName =
+  | "Monday"
+  | "Tuesday"
+  | "Wednesday"
+  | "Thursday"
+  | "Friday"
+  | "Saturday"
+  | "Sunday";
+
+export const DAYS: DayName[] = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
+export type WeeklyPlan = Record<DayName, Recipe | null>;
+
 interface RecipeContextValue {
   recipes: Recipe[];
   setRecipes: (recipes: Recipe[]) => void;
@@ -52,12 +73,28 @@ interface RecipeContextValue {
   saveRecipe: (recipe: Recipe) => void;
   unsaveRecipe: (title: string) => void;
   isRecipeSaved: (title: string) => boolean;
+  weeklyPlan: WeeklyPlan;
+  assignMealToDay: (day: DayName, recipe: Recipe) => void;
+  removeMealFromDay: (day: DayName) => void;
+  clearWeeklyPlan: () => void;
+  generateWeeklyGroceryList: () => void;
 }
 
 const RecipeContext = createContext<RecipeContextValue | null>(null);
 
 const GROCERY_STORAGE_KEY = "@whats_for_dinner_grocery_list";
 const SAVED_MEALS_KEY = "@whats_for_dinner_saved_meals";
+const WEEKLY_PLAN_KEY = "@whats_for_dinner_weekly_plan";
+
+const EMPTY_PLAN: WeeklyPlan = {
+  Monday: null,
+  Tuesday: null,
+  Wednesday: null,
+  Thursday: null,
+  Friday: null,
+  Saturday: null,
+  Sunday: null,
+};
 
 function categoryForItem(item: string, categories: GroceryCategories): string {
   const cats: Array<[string, string[] | undefined]> = [
@@ -80,6 +117,7 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [groceryItems, setGroceryItems] = useState<GroceryItem[]>([]);
   const [savedMeals, setSavedMeals] = useState<Recipe[]>([]);
+  const [weeklyPlan, setWeeklyPlan] = useState<WeeklyPlan>({ ...EMPTY_PLAN });
   const [mode, setMode] = useState<"ingredients" | "preferences">("ingredients");
   const [ingredients, setIngredients] = useState("");
   const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
@@ -87,20 +125,17 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(GROCERY_STORAGE_KEY).then((data) => {
       if (data) {
-        try {
-          setGroceryItems(JSON.parse(data) as GroceryItem[]);
-        } catch {
-          // ignore parse errors
-        }
+        try { setGroceryItems(JSON.parse(data) as GroceryItem[]); } catch { /* ignore */ }
       }
     });
     AsyncStorage.getItem(SAVED_MEALS_KEY).then((data) => {
       if (data) {
-        try {
-          setSavedMeals(JSON.parse(data) as Recipe[]);
-        } catch {
-          // ignore parse errors
-        }
+        try { setSavedMeals(JSON.parse(data) as Recipe[]); } catch { /* ignore */ }
+      }
+    });
+    AsyncStorage.getItem(WEEKLY_PLAN_KEY).then((data) => {
+      if (data) {
+        try { setWeeklyPlan({ ...EMPTY_PLAN, ...(JSON.parse(data) as WeeklyPlan) }); } catch { /* ignore */ }
       }
     });
   }, []);
@@ -216,6 +251,52 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
     [savedMeals]
   );
 
+  const assignMealToDay = useCallback((day: DayName, recipe: Recipe) => {
+    setWeeklyPlan((prev) => {
+      const updated = { ...prev, [day]: recipe };
+      AsyncStorage.setItem(WEEKLY_PLAN_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const removeMealFromDay = useCallback((day: DayName) => {
+    setWeeklyPlan((prev) => {
+      const updated = { ...prev, [day]: null };
+      AsyncStorage.setItem(WEEKLY_PLAN_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const clearWeeklyPlan = useCallback(() => {
+    setWeeklyPlan({ ...EMPTY_PLAN });
+    AsyncStorage.setItem(WEEKLY_PLAN_KEY, JSON.stringify(EMPTY_PLAN));
+  }, []);
+
+  const generateWeeklyGroceryList = useCallback(() => {
+    setGroceryItems((prev) => {
+      const updated = [...prev];
+      for (const day of DAYS) {
+        const meal = weeklyPlan[day];
+        if (!meal) continue;
+        for (const item of meal.missing_ingredients) {
+          const exists = updated.some(
+            (g) => g.name.toLowerCase() === item.toLowerCase()
+          );
+          if (!exists) {
+            updated.push({
+              id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+              name: item,
+              category: categoryForItem(item, meal.grocery_categories),
+              checked: false,
+            });
+          }
+        }
+      }
+      AsyncStorage.setItem(GROCERY_STORAGE_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, [weeklyPlan]);
+
   return (
     <RecipeContext.Provider
       value={{
@@ -237,6 +318,11 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
         saveRecipe,
         unsaveRecipe,
         isRecipeSaved,
+        weeklyPlan,
+        assignMealToDay,
+        removeMealFromDay,
+        clearWeeklyPlan,
+        generateWeeklyGroceryList,
       }}
     >
       {children}

@@ -42,6 +42,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "bookmark", selected: "bookmark.fill" }} />
         <Label>Saved Meals</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="planner">
+        <Icon sf={{ default: "calendar", selected: "calendar.fill" }} />
+        <Label>This Week</Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -110,6 +114,18 @@ function ClassicTabLayout() {
               <SymbolView name="bookmark.fill" tintColor={color} size={22} />
             ) : (
               <Feather name="bookmark" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="planner"
+        options={{
+          title: "This Week",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="calendar" tintColor={color} size={22} />
+            ) : (
+              <Feather name="calendar" size={22} color={color} />
             ),
         }}
       />
