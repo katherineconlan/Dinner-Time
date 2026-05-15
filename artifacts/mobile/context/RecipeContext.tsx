@@ -101,71 +101,144 @@ const EMPTY_PLAN: WeeklyPlan = {
 // Quantity-aware ingredient parsing and merging
 // ---------------------------------------------------------------------------
 
-const KNOWN_UNITS = new Set([
-  "tbsp", "tablespoon", "tablespoons",
-  "tsp", "teaspoon", "teaspoons",
-  "cup", "cups",
-  "lb", "lbs", "pound", "pounds",
-  "oz", "ounce", "ounces",
-  "g", "gram", "grams",
-  "kg", "kilogram", "kilograms",
-  "ml", "milliliter", "milliliters",
-  "l", "liter", "liters",
-  "clove", "cloves",
-  "slice", "slices",
-  "piece", "pieces",
-  "can", "cans",
-  "bunch", "bunches",
-  "stick", "sticks",
-  "pkg", "package", "packages",
-  "inch", "inches",
-]);
+// Maps every spelling variant to a canonical unit string used for comparison
+// and display. Keeping the canonical form human-readable ("cup", "tbsp", etc.)
+// avoids awkward output like "3.5 tablespoons".
+const UNIT_CANONICAL: Record<string, string> = {
+  tbsp: "tbsp", tablespoon: "tbsp", tablespoons: "tbsp",
+  tsp: "tsp", teaspoon: "tsp", teaspoons: "tsp",
+  cup: "cup", cups: "cup",
+  lb: "lb", lbs: "lb", pound: "lb", pounds: "lb",
+  oz: "oz", ounce: "oz", ounces: "oz",
+  g: "g", gram: "g", grams: "g",
+  kg: "kg", kilogram: "kg", kilograms: "kg",
+  ml: "ml", milliliter: "ml", milliliters: "ml",
+  l: "l", liter: "l", liters: "l",
+  clove: "clove", cloves: "clove",
+  slice: "slice", slices: "slice",
+  piece: "piece", pieces: "piece",
+  can: "can", cans: "can",
+  bunch: "bunch", bunches: "bunch",
+  stick: "stick", sticks: "stick",
+  pkg: "pkg", package: "pkg", packages: "pkg",
+  inch: "inch", inches: "inch",
+};
 
 interface ParsedIngredient {
   qty: number | null;
-  unit: string | null;
-  baseName: string; // lowercase, no leading quantity/unit
+  unit: string | null;       // canonical unit or null
+  baseName: string;          // normalized: lowercase, punctuation stripped
 }
 
+/** Normalize an ingredient name for comparison only (not display). */
+function normalizeBaseName(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[-–—]/g, " ")   // hyphens → space ("all-purpose" → "all purpose")
+    .replace(/[^\w\s]/g, "")  // remove other punctuation
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Parse a simple or fractional number token like "1/2", "3", "1.5". */
 function parseFrac(s: string): number {
   if (s.includes("/")) {
-    const parts = s.split("/");
-    return parseFloat(parts[0]) / parseFloat(parts[1]);
+    const [num, den] = s.split("/");
+    return parseFloat(num) / parseFloat(den);
   }
   return parseFloat(s);
 }
 
+/**
+ * Parse an ingredient string into quantity, canonical unit, and base name.
+ * Handles:
+ *   "2 cups chicken broth"
+ *   "1 1/2 cups chicken broth"   ← mixed fraction
+ *   "1/2 tsp salt"
+ *   "3 large eggs"
+ *   "salt"
+ */
 function parseIngredientString(raw: string): ParsedIngredient {
   const s = raw.trim();
 
-  // Try "1/2 cup flour" or "2 tbsp olive oil" or "1.5 lb chicken"
+  // Mixed fraction + unit: "1 1/2 cups flour"
+  const mixedWithUnit = s.match(/^(\d+)\s+(\d+\/\d+)\s+([a-zA-Z]+)\s+(.+)$/);
+  if (mixedWithUnit) {
+    const qty = parseFloat(mixedWithUnit[1]) + parseFrac(mixedWithUnit[2]);
+    const potentialUnit = mixedWithUnit[3].toLowerCase();
+    const rest = mixedWithUnit[4];
+    const canonical = UNIT_CANONICAL[potentialUnit];
+    if (canonical) {
+      return { qty, unit: canonical, baseName: normalizeBaseName(rest) };
+    }
+    return { qty, unit: null, baseName: normalizeBaseName(mixedWithUnit[3] + " " + rest) };
+  }
+
+  // Simple/fractional qty + unit: "1/2 cup flour", "2 tbsp oil", "1.5 lb chicken"
   const withUnit = s.match(/^(\d+(?:\/\d+)?(?:\.\d+)?)\s+([a-zA-Z]+)\s+(.+)$/);
   if (withUnit) {
     const qty = parseFrac(withUnit[1]);
     const potentialUnit = withUnit[2].toLowerCase();
     const rest = withUnit[3];
-    if (KNOWN_UNITS.has(potentialUnit)) {
-      return { qty, unit: potentialUnit, baseName: rest.toLowerCase().trim() };
+    const canonical = UNIT_CANONICAL[potentialUnit];
+    if (canonical) {
+      return { qty, unit: canonical, baseName: normalizeBaseName(rest) };
     }
-    // Unit word is actually part of the ingredient ("2 large onions")
-    return {
-      qty,
-      unit: null,
-      baseName: (withUnit[2] + " " + withUnit[3]).toLowerCase().trim(),
-    };
+    // Word is part of ingredient name ("2 large onions")
+    return { qty, unit: null, baseName: normalizeBaseName(withUnit[2] + " " + rest) };
   }
 
-  // Try "2 onions"
+  // Mixed fraction, no unit: "1 1/2 onions"
+  const mixedPlain = s.match(/^(\d+)\s+(\d+\/\d+)\s+(.+)$/);
+  if (mixedPlain) {
+    const qty = parseFloat(mixedPlain[1]) + parseFrac(mixedPlain[2]);
+    return { qty, unit: null, baseName: normalizeBaseName(mixedPlain[3]) };
+  }
+
+  // Plain count: "2 onions"
   const plain = s.match(/^(\d+(?:\.\d+)?)\s+(.+)$/);
   if (plain) {
-    return { qty: parseFrac(plain[1]), unit: null, baseName: plain[2].toLowerCase().trim() };
+    return { qty: parseFrac(plain[1]), unit: null, baseName: normalizeBaseName(plain[2]) };
   }
 
-  return { qty: null, unit: null, baseName: s.toLowerCase().trim() };
+  return { qty: null, unit: null, baseName: normalizeBaseName(s) };
+}
+
+// Common fractions used for readable output, ordered by value descending
+const DISPLAY_FRACTIONS: Array<[number, string]> = [
+  [7 / 8, "7/8"],
+  [3 / 4, "3/4"],
+  [2 / 3, "2/3"],
+  [5 / 8, "5/8"],
+  [1 / 2, "1/2"],
+  [3 / 8, "3/8"],
+  [1 / 3, "1/3"],
+  [1 / 4, "1/4"],
+  [1 / 8, "1/8"],
+];
+
+/** Format a quantity number as a readable string ("3 1/2", "1/4", "2"). */
+function formatQty(qty: number): string {
+  if (qty <= 0) return String(qty);
+  const whole = Math.floor(qty);
+  const frac = qty - whole;
+
+  if (frac < 0.01) return String(whole);
+
+  // Find the closest common fraction within 2% tolerance
+  for (const [val, str] of DISPLAY_FRACTIONS) {
+    if (Math.abs(frac - val) < 0.02) {
+      return whole > 0 ? `${whole} ${str}` : str;
+    }
+  }
+
+  // Fall back to decimal, trimming trailing zeros
+  const dec = qty.toFixed(2).replace(/\.?0+$/, "");
+  return dec;
 }
 
 function formatIngredient(qty: number, unit: string | null, baseName: string): string {
-  const qtyStr = qty % 1 === 0 ? String(qty) : qty.toFixed(2).replace(/\.?0+$/, "");
+  const qtyStr = formatQty(qty);
   if (unit) return `${qtyStr} ${unit} ${baseName}`;
   return `${qtyStr} ${baseName}`;
 }
