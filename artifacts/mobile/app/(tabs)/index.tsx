@@ -87,6 +87,9 @@ export default function FindDinnerScreen() {
   const [scannedImageUri, setScannedImageUri] = React.useState<string | null>(null);
   const [pendingImageUri, setPendingImageUri] = React.useState<string | null>(null);
 
+  // Landing screen — shown on first open, hidden once user picks a mode
+  const [showLanding, setShowLanding] = React.useState(true);
+
   const handleToggleMore = () => {
     if (Platform.OS !== "web") Haptics.selectionAsync();
     LayoutAnimation.configureNext({
@@ -688,7 +691,159 @@ export default function FindDinnerScreen() {
       marginBottom: 16,
     },
     generateMoreText: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: colors.primary },
+
+    // ── Landing screen ────────────────────────────────────────────────────────
+    landingContainer: {
+      flex: 1,
+      backgroundColor: colors.background,
+      paddingHorizontal: 24,
+    },
+    landingTop: {
+      alignItems: "center",
+      paddingTop: topPad + 48,
+      paddingBottom: 40,
+    },
+    landingIconWrap: {
+      width: 72,
+      height: 72,
+      borderRadius: 24,
+      backgroundColor: colors.secondary,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 20,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+    },
+    landingTitle: {
+      fontSize: 34,
+      fontFamily: "Inter_700Bold",
+      color: colors.primary,
+      textAlign: "center",
+      letterSpacing: -0.5,
+      marginBottom: 8,
+    },
+    landingSubtitle: {
+      fontSize: 16,
+      fontFamily: "Inter_400Regular",
+      color: colors.mutedForeground,
+      textAlign: "center",
+      lineHeight: 24,
+    },
+    landingPrompt: {
+      fontSize: 18,
+      fontFamily: "Inter_600SemiBold",
+      color: colors.foreground,
+      textAlign: "center",
+      marginBottom: 24,
+      lineHeight: 26,
+    },
+    landingCard: {
+      backgroundColor: colors.card,
+      borderRadius: 20,
+      padding: 22,
+      marginBottom: 14,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 16,
+    },
+    landingCardIconWrap: {
+      width: 48,
+      height: 48,
+      borderRadius: 16,
+      backgroundColor: colors.secondary,
+      alignItems: "center",
+      justifyContent: "center",
+      flexShrink: 0,
+    },
+    landingCardContent: { flex: 1 },
+    landingCardTitle: {
+      fontSize: 17,
+      fontFamily: "Inter_700Bold",
+      color: colors.foreground,
+      marginBottom: 3,
+    },
+    landingCardHelper: {
+      fontSize: 14,
+      fontFamily: "Inter_400Regular",
+      color: colors.mutedForeground,
+      lineHeight: 20,
+    },
+    landingCardArrow: { flexShrink: 0 },
+
+    // ── Form header (back button row) ──────────────────────────────────────────
+    formTopRow: {
+      paddingTop: topPad + 12,
+      paddingBottom: 4,
+      paddingHorizontal: 4,
+      marginBottom: 4,
+    },
+    changeMethodBtn: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      alignSelf: "flex-start",
+      paddingVertical: 6,
+      paddingHorizontal: 2,
+    },
+    changeMethodText: {
+      fontSize: 14,
+      fontFamily: "Inter_500Medium",
+      color: colors.mutedForeground,
+    },
   });
+
+  // ── Landing screen ────────────────────────────────────────────────────────
+  if (showLanding) {
+    const pickMode = (m: "ingredients" | "preferences") => {
+      if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setMode(m);
+      setShowLanding(false);
+    };
+
+    return (
+      <View style={styles.landingContainer}>
+        <View style={styles.landingTop}>
+          <View style={styles.landingIconWrap}>
+            <Feather name="sun" size={32} color={colors.primary} />
+          </View>
+          <Text style={styles.landingTitle}>What's For Dinner?</Text>
+          <Text style={styles.landingSubtitle}>Simple meal ideas from what you already have.</Text>
+        </View>
+
+        <Text style={styles.landingPrompt}>How do you want to find ideas tonight?</Text>
+
+        <Pressable
+          style={({ pressed }) => [styles.landingCard, { opacity: pressed ? 0.85 : 1 }]}
+          onPress={() => pickMode("ingredients")}
+        >
+          <View style={styles.landingCardIconWrap}>
+            <Feather name="package" size={22} color={colors.primary} />
+          </View>
+          <View style={styles.landingCardContent}>
+            <Text style={styles.landingCardTitle}>By Ingredients</Text>
+            <Text style={styles.landingCardHelper}>Use what you already have.</Text>
+          </View>
+          <Feather name="chevron-right" size={20} color={colors.mutedForeground} style={styles.landingCardArrow} />
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [styles.landingCard, { opacity: pressed ? 0.85 : 1 }]}
+          onPress={() => pickMode("preferences")}
+        >
+          <View style={styles.landingCardIconWrap}>
+            <Feather name="sliders" size={22} color={colors.primary} />
+          </View>
+          <View style={styles.landingCardContent}>
+            <Text style={styles.landingCardTitle}>By Preference</Text>
+            <Text style={styles.landingCardHelper}>Start with what sounds good.</Text>
+          </View>
+          <Feather name="chevron-right" size={20} color={colors.mutedForeground} style={styles.landingCardArrow} />
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -698,10 +853,18 @@ export default function FindDinnerScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>What's For Dinner?</Text>
-          <Text style={styles.headerSubtext}>Simple meal ideas from what you already have.</Text>
+        {/* Back to landing + title */}
+        <View style={styles.formTopRow}>
+          <Pressable
+            style={styles.changeMethodBtn}
+            onPress={() => {
+              if (Platform.OS !== "web") Haptics.selectionAsync();
+              setShowLanding(true);
+            }}
+          >
+            <Feather name="arrow-left" size={15} color={colors.mutedForeground} />
+            <Text style={styles.changeMethodText}>Change method</Text>
+          </Pressable>
         </View>
 
         {/* Mode Toggle */}
