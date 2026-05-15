@@ -43,7 +43,7 @@ function NativeTabLayout() {
         <Label>Saved Meals</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="planner">
-        <Icon sf={{ default: "calendar", selected: "calendar.fill" }} />
+        <Icon sf={{ default: "calendar", selected: "calendar" }} />
         <Label>This Week</Label>
       </NativeTabs.Trigger>
     </NativeTabs>

@@ -86,4 +86,57 @@ Be encouraging, warm, and practical. These are busy moms who need dinner on the 
   }
 });
 
+router.post("/ingredients/detect", async (req, res) => {
+  try {
+    const { image } = req.body as { image?: string };
+
+    if (!image || !image.startsWith("data:image/")) {
+      res.status(400).json({ error: "A valid base64 image data URL is required." });
+      return;
+    }
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-5-mini",
+      max_completion_tokens: 512,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are a helpful assistant that identifies food ingredients from photos of fridges, pantries, or countertops. " +
+            "Return ONLY a JSON object with an 'ingredients' array of strings. " +
+            "List each distinct ingredient as a simple name (e.g. 'chicken breast', 'broccoli', 'cheddar cheese'). " +
+            "Only include actual food items that can be used in cooking. Aim for 5-20 ingredients. " +
+            "If the image is not a food photo, return an empty array.",
+        },
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: "What food ingredients can you see in this photo? List them all.",
+            },
+            {
+              type: "image_url",
+              image_url: { url: image, detail: "low" },
+            },
+          ],
+        },
+      ],
+      response_format: { type: "json_object" },
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) {
+      res.status(500).json({ error: "No response from AI" });
+      return;
+    }
+
+    const parsed = JSON.parse(content) as { ingredients: string[] };
+    res.json({ ingredients: parsed.ingredients ?? [] });
+  } catch (err) {
+    req.log.error({ err }, "Error detecting ingredients");
+    res.status(500).json({ error: "Failed to detect ingredients. Please try again." });
+  }
+});
+
 export default router;

@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: recipes
     description: Recipe generation operations
+  - name: ingredients
+    description: Ingredient detection operations
 paths:
   /healthz:
     get:
@@ -45,6 +47,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/GenerateRecipesResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /ingredients/detect:
+    post:
+      operationId: detectIngredients
+      tags: [ingredients]
+      summary: Detect ingredients from a photo
+      description: Uses AI vision to identify food ingredients in a photo of a fridge or pantry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DetectIngredientsRequest"
+      responses:
+        "200":
+          description: Successfully detected ingredients
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DetectIngredientsResponse"
         "400":
           description: Bad request
           content:
@@ -150,6 +183,24 @@ components:
           type: array
           items:
             type: string
+    DetectIngredientsRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          description: Base64-encoded image data URL (e.g. data:image/jpeg;base64,...)
+      required:
+        - image
+    DetectIngredientsResponse:
+      type: object
+      properties:
+        ingredients:
+          type: array
+          items:
+            type: string
+          description: List of detected food ingredients
+      required:
+        - ingredients
     ErrorResponse:
       type: object
       properties:

@@ -47,3 +47,16 @@ export const GenerateRecipesResponse = zod.object({
 })
 
 
+/**
+ * Uses AI vision to identify food ingredients in a photo of a fridge or pantry
+ * @summary Detect ingredients from a photo
+ */
+export const DetectIngredientsBody = zod.object({
+  "image": zod.string().describe('Base64-encoded image data URL (e.g. data:image\/jpeg;base64,...)')
+})
+
+export const DetectIngredientsResponse = zod.object({
+  "ingredients": zod.array(zod.string()).describe('List of detected food ingredients')
+})
+
+

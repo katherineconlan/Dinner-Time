@@ -20,6 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  DetectIngredientsRequest,
+  DetectIngredientsResponse,
   ErrorResponse,
   GenerateRecipesRequest,
   GenerateRecipesResponse,
@@ -186,5 +188,77 @@ export const useGenerateRecipes = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getGenerateRecipesMutationOptions(options));
+    }
+
+export const getDetectIngredientsUrl = () => {
+
+
+
+
+  return `/api/ingredients/detect`
+}
+
+/**
+ * Uses AI vision to identify food ingredients in a photo of a fridge or pantry
+ * @summary Detect ingredients from a photo
+ */
+export const detectIngredients = async (detectIngredientsRequest: DetectIngredientsRequest, options?: RequestInit): Promise<DetectIngredientsResponse> => {
+
+  return customFetch<DetectIngredientsResponse>(getDetectIngredientsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      detectIngredientsRequest,)
+  }
+);}
+
+
+
+
+export const getDetectIngredientsMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof detectIngredients>>, TError,{data: BodyType<DetectIngredientsRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof detectIngredients>>, TError,{data: BodyType<DetectIngredientsRequest>}, TContext> => {
+
+const mutationKey = ['detectIngredients'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof detectIngredients>>, {data: BodyType<DetectIngredientsRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  detectIngredients(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DetectIngredientsMutationResult = NonNullable<Awaited<ReturnType<typeof detectIngredients>>>
+    export type DetectIngredientsMutationBody = BodyType<DetectIngredientsRequest>
+    export type DetectIngredientsMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Detect ingredients from a photo
+ */
+export const useDetectIngredients = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof detectIngredients>>, TError,{data: BodyType<DetectIngredientsRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof detectIngredients>>,
+        TError,
+        {data: BodyType<DetectIngredientsRequest>},
+        TContext
+      > => {
+      return useMutation(getDetectIngredientsMutationOptions(options));
     }
 

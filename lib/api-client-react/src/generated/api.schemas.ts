@@ -52,6 +52,16 @@ export interface GenerateRecipesResponse {
   recipes: Recipe[];
 }
 
+export interface DetectIngredientsRequest {
+  /** Base64-encoded image data URL (e.g. data:image/jpeg;base64,...) */
+  image: string;
+}
+
+export interface DetectIngredientsResponse {
+  /** List of detected food ingredients */
+  ingredients: string[];
+}
+
 export interface ErrorResponse {
   error: string;
 }
