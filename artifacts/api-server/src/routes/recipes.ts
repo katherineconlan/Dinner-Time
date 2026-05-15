@@ -140,7 +140,7 @@ router.post("/ingredients/detect", async (req, res) => {
 
     const response = await openai.chat.completions.create({
       model: "gpt-5-mini",
-      max_completion_tokens: 512,
+      max_completion_tokens: 8192,
       messages: [
         {
           role: "system",
@@ -168,14 +168,26 @@ router.post("/ingredients/detect", async (req, res) => {
       ],
     });
 
-    const content = response.choices[0]?.message?.content;
+    const choice = response.choices[0];
+    req.log.info(
+      {
+        finishReason: choice?.finish_reason,
+        hasContent: !!choice?.message?.content,
+        hasRefusal: !!(choice?.message as { refusal?: string } | undefined)?.refusal,
+        hasToolCalls: !!(choice?.message?.tool_calls?.length),
+        contentPreview: choice?.message?.content?.slice(0, 200) ?? null,
+        refusalPreview: (choice?.message as { refusal?: string } | undefined)?.refusal?.slice(0, 200) ?? null,
+      },
+      "Ingredient detect: raw AI response"
+    );
+
+    const content = choice?.message?.content;
     if (!content) {
-      req.log.error("Ingredient detect: AI returned no content");
+      const refusal = (choice?.message as { refusal?: string } | undefined)?.refusal;
+      req.log.error({ finishReason: choice?.finish_reason, refusal }, "Ingredient detect: AI returned no content");
       res.status(500).json({ error: "No response from AI. Please try again." });
       return;
     }
-
-    req.log.info({ rawContent: content.slice(0, 200) }, "Ingredient detect: raw AI response");
 
     let ingredients: string[] = [];
     try {
