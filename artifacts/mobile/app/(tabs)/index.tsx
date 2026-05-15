@@ -613,9 +613,14 @@ export default function FindDinnerScreen() {
       gap: 6,
       marginTop: 14,
       alignSelf: "flex-start",
-      paddingVertical: 4,
+      paddingVertical: 6,
+      paddingHorizontal: 12,
+      backgroundColor: colors.secondary,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
     },
-    moreToggleText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.mutedForeground },
+    moreToggleText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.foreground },
     morePrefGrid: {
       flexDirection: "row",
       flexWrap: "wrap",
@@ -1194,7 +1199,7 @@ export default function FindDinnerScreen() {
                 <Pressable style={styles.moreToggle} onPress={handleToggleMore}>
                   <Text style={styles.moreToggleText}>More Ideas</Text>
                   <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
-                    <Feather name="chevron-down" size={15} color={colors.mutedForeground} />
+                    <Feather name="chevron-down" size={14} color={colors.foreground} />
                   </Animated.View>
                 </Pressable>
 
