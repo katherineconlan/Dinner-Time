@@ -1,0 +1,210 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+
+export interface GroceryCategories {
+  produce?: string[];
+  protein?: string[];
+  dairy?: string[];
+  pantry?: string[];
+  frozen?: string[];
+  other?: string[];
+}
+
+export interface Recipe {
+  title: string;
+  why_it_matches: string;
+  cook_time: string;
+  ingredients_user_has: string[];
+  missing_ingredients: string[];
+  grocery_categories: GroceryCategories;
+  steps: string[];
+}
+
+export interface GroceryItem {
+  id: string;
+  name: string;
+  category: string;
+  checked: boolean;
+}
+
+interface RecipeContextValue {
+  recipes: Recipe[];
+  setRecipes: (recipes: Recipe[]) => void;
+  groceryItems: GroceryItem[];
+  addMissingIngredients: (ingredients: string[], categories: GroceryCategories) => void;
+  addAllMissingIngredients: (recipes: Recipe[]) => void;
+  toggleGroceryItem: (id: string) => void;
+  removeGroceryItem: (id: string) => void;
+  clearGroceryList: () => void;
+  mode: "ingredients" | "preferences";
+  setMode: (mode: "ingredients" | "preferences") => void;
+  ingredients: string;
+  setIngredients: (v: string) => void;
+  selectedPreferences: string[];
+  togglePreference: (pref: string) => void;
+}
+
+const RecipeContext = createContext<RecipeContextValue | null>(null);
+
+const GROCERY_STORAGE_KEY = "@whats_for_dinner_grocery_list";
+
+function categoryForItem(item: string, categories: GroceryCategories): string {
+  const cats: Array<[string, string[] | undefined]> = [
+    ["Produce", categories.produce],
+    ["Protein", categories.protein],
+    ["Dairy", categories.dairy],
+    ["Pantry", categories.pantry],
+    ["Frozen", categories.frozen],
+    ["Other", categories.other],
+  ];
+  for (const [label, items] of cats) {
+    if (items?.some((i) => i.toLowerCase() === item.toLowerCase())) {
+      return label;
+    }
+  }
+  return "Other";
+}
+
+export function RecipeProvider({ children }: { children: React.ReactNode }) {
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [groceryItems, setGroceryItems] = useState<GroceryItem[]>([]);
+  const [mode, setMode] = useState<"ingredients" | "preferences">("ingredients");
+  const [ingredients, setIngredients] = useState("");
+  const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
+
+  useEffect(() => {
+    AsyncStorage.getItem(GROCERY_STORAGE_KEY).then((data) => {
+      if (data) {
+        try {
+          setGroceryItems(JSON.parse(data) as GroceryItem[]);
+        } catch {
+          // ignore parse errors
+        }
+      }
+    });
+  }, []);
+
+  const persistGrocery = useCallback((items: GroceryItem[]) => {
+    setGroceryItems(items);
+    AsyncStorage.setItem(GROCERY_STORAGE_KEY, JSON.stringify(items));
+  }, []);
+
+  const addMissingIngredients = useCallback(
+    (newIngredients: string[], cats: GroceryCategories) => {
+      setGroceryItems((prev) => {
+        const updated = [...prev];
+        for (const item of newIngredients) {
+          const exists = updated.some(
+            (g) => g.name.toLowerCase() === item.toLowerCase()
+          );
+          if (!exists) {
+            updated.push({
+              id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+              name: item,
+              category: categoryForItem(item, cats),
+              checked: false,
+            });
+          }
+        }
+        AsyncStorage.setItem(GROCERY_STORAGE_KEY, JSON.stringify(updated));
+        return updated;
+      });
+    },
+    []
+  );
+
+  const addAllMissingIngredients = useCallback(
+    (allRecipes: Recipe[]) => {
+      setGroceryItems((prev) => {
+        const updated = [...prev];
+        for (const recipe of allRecipes) {
+          for (const item of recipe.missing_ingredients) {
+            const exists = updated.some(
+              (g) => g.name.toLowerCase() === item.toLowerCase()
+            );
+            if (!exists) {
+              updated.push({
+                id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+                name: item,
+                category: categoryForItem(item, recipe.grocery_categories),
+                checked: false,
+              });
+            }
+          }
+        }
+        AsyncStorage.setItem(GROCERY_STORAGE_KEY, JSON.stringify(updated));
+        return updated;
+      });
+    },
+    []
+  );
+
+  const toggleGroceryItem = useCallback(
+    (id: string) => {
+      setGroceryItems((prev) => {
+        const updated = prev.map((item) =>
+          item.id === id ? { ...item, checked: !item.checked } : item
+        );
+        AsyncStorage.setItem(GROCERY_STORAGE_KEY, JSON.stringify(updated));
+        return updated;
+      });
+    },
+    []
+  );
+
+  const removeGroceryItem = useCallback(
+    (id: string) => {
+      setGroceryItems((prev) => {
+        const updated = prev.filter((item) => item.id !== id);
+        AsyncStorage.setItem(GROCERY_STORAGE_KEY, JSON.stringify(updated));
+        return updated;
+      });
+    },
+    []
+  );
+
+  const clearGroceryList = useCallback(() => {
+    persistGrocery([]);
+  }, [persistGrocery]);
+
+  const togglePreference = useCallback((pref: string) => {
+    setSelectedPreferences((prev) =>
+      prev.includes(pref) ? prev.filter((p) => p !== pref) : [...prev, pref]
+    );
+  }, []);
+
+  return (
+    <RecipeContext.Provider
+      value={{
+        recipes,
+        setRecipes,
+        groceryItems,
+        addMissingIngredients,
+        addAllMissingIngredients,
+        toggleGroceryItem,
+        removeGroceryItem,
+        clearGroceryList,
+        mode,
+        setMode,
+        ingredients,
+        setIngredients,
+        selectedPreferences,
+        togglePreference,
+      }}
+    >
+      {children}
+    </RecipeContext.Provider>
+  );
+}
+
+export function useRecipes() {
+  const ctx = useContext(RecipeContext);
+  if (!ctx) throw new Error("useRecipes must be used within RecipeProvider");
+  return ctx;
+}

@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: recipes
+    description: Recipe generation operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /recipes/generate:
+    post:
+      operationId: generateRecipes
+      tags: [recipes]
+      summary: Generate dinner recipe suggestions
+      description: Uses AI to generate 3 dinner recipe suggestions based on ingredients or preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRecipesRequest"
+      responses:
+        "200":
+          description: Successfully generated recipes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateRecipesResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +66,94 @@ components:
           type: string
       required:
         - status
-
+    GenerateRecipesRequest:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [ingredients, preferences]
+          description: Whether generating from ingredients or preferences
+        ingredients:
+          type: string
+          description: Comma-separated list of ingredients the user has
+        preferences:
+          type: array
+          items:
+            type: string
+          description: List of preference tags selected by the user
+      required:
+        - mode
+    GenerateRecipesResponse:
+      type: object
+      properties:
+        recipes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recipe"
+      required:
+        - recipes
+    Recipe:
+      type: object
+      properties:
+        title:
+          type: string
+        why_it_matches:
+          type: string
+        cook_time:
+          type: string
+        ingredients_user_has:
+          type: array
+          items:
+            type: string
+        missing_ingredients:
+          type: array
+          items:
+            type: string
+        grocery_categories:
+          $ref: "#/components/schemas/GroceryCategories"
+        steps:
+          type: array
+          items:
+            type: string
+      required:
+        - title
+        - why_it_matches
+        - cook_time
+        - ingredients_user_has
+        - missing_ingredients
+        - grocery_categories
+        - steps
+    GroceryCategories:
+      type: object
+      properties:
+        produce:
+          type: array
+          items:
+            type: string
+        protein:
+          type: array
+          items:
+            type: string
+        dairy:
+          type: array
+          items:
+            type: string
+        pantry:
+          type: array
+          items:
+            type: string
+        frozen:
+          type: array
+          items:
+            type: string
+        other:
+          type: array
+          items:
+            type: string
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
