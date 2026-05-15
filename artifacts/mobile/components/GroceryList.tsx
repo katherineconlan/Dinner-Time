@@ -193,7 +193,7 @@ export function GroceryList() {
 
       {groceryItems.length === 0 ? (
         <Text style={styles.emptyText}>
-          Add missing ingredients from a recipe above
+          Your grocery list will appear here once you save ingredients from a recipe.
         </Text>
       ) : (
         grouped.map(({ category, items }, catIdx) => (

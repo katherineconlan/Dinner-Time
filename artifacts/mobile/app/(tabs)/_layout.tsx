@@ -54,6 +54,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "calendar", selected: "calendar" }} />
         <Label>This Week</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="grocery">
+        <Icon sf={{ default: "cart", selected: "cart.fill" }} />
+        <Label>Grocery List</Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -135,6 +139,18 @@ function ClassicTabLayout() {
               <SymbolView name="calendar" tintColor={color} size={22} />
             ) : (
               <Feather name="calendar" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="grocery"
+        options={{
+          title: "Grocery List",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="cart.fill" tintColor={color} size={22} />
+            ) : (
+              <Feather name="shopping-cart" size={22} color={color} />
             ),
         }}
       />
