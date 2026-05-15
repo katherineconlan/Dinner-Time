@@ -76,7 +76,7 @@ export default function PlannerScreen() {
     container: { flex: 1, backgroundColor: colors.background },
     scrollContent: { paddingHorizontal: 16, paddingBottom: bottomPad },
     header: {
-      paddingTop: topPad + 16,
+      paddingTop: topPad + 32,
       paddingBottom: 20,
       alignItems: "center",
     },

@@ -27,7 +27,7 @@ export default function SavedMealsScreen() {
       paddingBottom: bottomPad,
     },
     header: {
-      paddingTop: topPad + 16,
+      paddingTop: topPad + 32,
       paddingBottom: 24,
       alignItems: "center",
     },
