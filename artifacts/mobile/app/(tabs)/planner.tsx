@@ -482,7 +482,7 @@ export default function PlannerScreen() {
                 onPress={handleGenerateList}
               >
                 <LinearGradient
-                  colors={["#A8674F", "#8B4A37"]}
+                  colors={["#C96640", "#A84E2C"]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.generateBtnInner}

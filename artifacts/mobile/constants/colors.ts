@@ -1,7 +1,7 @@
 const colors = {
   light: {
     text: "#2C1A12",
-    tint: "#A0614A",
+    tint: "#C4663A",
 
     // Backgrounds — warm cream, clearly warm not oatmeal-gray
     background: "#FDF5EE",
@@ -11,8 +11,8 @@ const colors = {
     card: "#FFFCF8",
     cardForeground: "#2C1A12",
 
-    // Primary — muted terracotta clay, richer than before but not fluorescent
-    primary: "#A0614A",
+    // Primary — cinnamon-coral terracotta: brighter and fresher, not muddy
+    primary: "#C4663A",
     primaryForeground: "#FFFFFF",
 
     // Secondary — warm pale peach/cream for chip fills and scan button bg
@@ -42,8 +42,8 @@ const colors = {
     warning: "#B87C3A",
     warningLight: "#FBF0E0",
 
-    // Tags — warm peach inactive, clay active
-    tagActive: "#A0614A",
+    // Tags — warm peach inactive, cinnamon-clay active
+    tagActive: "#C4663A",
     tagInactive: "#FFF0E4",
     tagActiveText: "#FFFFFF",
     tagInactiveText: "#8B6650",

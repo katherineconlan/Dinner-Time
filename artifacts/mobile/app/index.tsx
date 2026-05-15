@@ -269,7 +269,7 @@ export default function HomeScreen() {
       ? ingredients.trim().length > 0
       : selectedPreferences.length > 0;
 
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const topPad = Platform.OS === "web" ? 67 : insets.top + 14;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom + 16;
 
   const styles = StyleSheet.create({
@@ -1034,7 +1034,7 @@ export default function HomeScreen() {
               disabled={isPending || detectedIngredients.length === 0}
             >
               <LinearGradient
-                colors={["#A8674F", "#8B4A37"]}
+                colors={["#C96640", "#A84E2C"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.confirmGenerateBtnInner}
