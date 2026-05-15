@@ -5,12 +5,13 @@ const router = Router();
 
 router.post("/recipes/generate", async (req, res) => {
   try {
-    const { mode, ingredients, preferences, avoid, use_first } = req.body as {
+    const { mode, ingredients, preferences, avoid, use_first, prioritize } = req.body as {
       mode: "ingredients" | "preferences";
       ingredients?: string;
       preferences?: string[];
       avoid?: string;
       use_first?: string;
+      prioritize?: string;
     };
 
     if (mode !== "ingredients" && mode !== "preferences") {
@@ -25,6 +26,10 @@ router.post("/recipes/generate", async (req, res) => {
       userContext = `The user wants meals that are: ${preferences.join(", ")}`;
     } else {
       userContext = "The user wants some general dinner ideas.";
+    }
+
+    if (prioritize && prioritize.trim()) {
+      userContext += `\n\nIMPORTANT: The user specifically wants to cook with these ingredients this week: ${prioritize.trim()}. Try to incorporate them into as many of the 3 recipes as reasonably possible — treat them as high-priority preferences, but it is okay to skip one if it genuinely does not fit any recipe well.`;
     }
 
     if (use_first && use_first.trim()) {

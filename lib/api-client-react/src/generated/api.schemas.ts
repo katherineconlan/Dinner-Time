@@ -31,6 +31,8 @@ export interface GenerateRecipesRequest {
   avoid?: string;
   /** Ingredients to prioritize using before they go bad */
   use_first?: string;
+  /** Ingredients the user specifically wants to cook with this week (high-priority but not strict) */
+  prioritize?: string;
 }
 
 export interface GroceryCategories {

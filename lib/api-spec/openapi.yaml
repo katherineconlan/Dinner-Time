@@ -120,6 +120,9 @@ components:
         use_first:
           type: string
           description: Ingredients to prioritize using before they go bad
+        prioritize:
+          type: string
+          description: Ingredients the user specifically wants to cook with this week (high-priority but not strict)
       required:
         - mode
     GenerateRecipesResponse:

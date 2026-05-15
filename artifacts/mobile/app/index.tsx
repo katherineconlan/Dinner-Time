@@ -93,6 +93,19 @@ export default function HomeScreen() {
   // Optional refinement fields
   const [avoid, setAvoid] = React.useState("");
   const [useFirst, setUseFirst] = React.useState("");
+  const [prioritize, setPrioritize] = React.useState("");
+
+  const PRIORITIZE_CHIPS = ["chicken", "ground beef", "salmon", "pasta", "potatoes", "rice", "zucchini", "spinach"];
+
+  const togglePrioritizeChip = (chip: string) => {
+    setPrioritize((prev) => {
+      const parts = prev.split(",").map((s) => s.trim()).filter(Boolean);
+      if (parts.includes(chip)) {
+        return parts.filter((p) => p !== chip).join(", ");
+      }
+      return parts.length ? `${parts.join(", ")}, ${chip}` : chip;
+    });
+  };
 
   // Pantry confirmation state
   const [detectedIngredients, setDetectedIngredients] = React.useState<string[]>([]);
@@ -235,11 +248,12 @@ export default function HomeScreen() {
 
     const avoidTrimmed = avoid.trim() || undefined;
     const useFirstTrimmed = useFirst.trim() || undefined;
+    const prioritizeTrimmed = prioritize.trim() || undefined;
 
     if (mode === "ingredients") {
-      mutate({ data: { mode: "ingredients", ingredients: ingredients.trim(), avoid: avoidTrimmed, use_first: useFirstTrimmed } });
+      mutate({ data: { mode: "ingredients", ingredients: ingredients.trim(), avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed } });
     } else {
-      mutate({ data: { mode: "preferences", preferences: selectedPreferences, avoid: avoidTrimmed, use_first: useFirstTrimmed } });
+      mutate({ data: { mode: "preferences", preferences: selectedPreferences, avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed } });
     }
   };
 
@@ -261,7 +275,8 @@ export default function HomeScreen() {
 
     const avoidTrimmed = avoid.trim() || undefined;
     const useFirstTrimmed = useFirst.trim() || undefined;
-    mutate({ data: { mode: "ingredients", ingredients: combined, avoid: avoidTrimmed, use_first: useFirstTrimmed } });
+    const prioritizeTrimmed = prioritize.trim() || undefined;
+    mutate({ data: { mode: "ingredients", ingredients: combined, avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed } });
   };
 
   const canGenerate =
@@ -598,6 +613,39 @@ export default function HomeScreen() {
       fontSize: 14,
       fontFamily: "Inter_400Regular",
       color: colors.foreground,
+    },
+    optionalHelperText: {
+      fontSize: 12,
+      fontFamily: "Inter_400Regular",
+      color: colors.mutedForeground,
+      marginBottom: 8,
+      marginTop: -4,
+    },
+    prioritizeChips: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+      marginTop: 10,
+    },
+    prioritizeChip: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 20,
+      backgroundColor: colors.secondary,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+    },
+    prioritizeChipActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    prioritizeChipText: {
+      fontSize: 13,
+      fontFamily: "Inter_500Medium",
+      color: colors.tagInactiveText,
+    },
+    prioritizeChipTextActive: {
+      color: colors.tagActiveText,
     },
     generateBtn: {
       borderRadius: 16,
@@ -954,8 +1002,41 @@ export default function HomeScreen() {
             placeholderTextColor={colors.mutedForeground}
             value={useFirst}
             onChangeText={setUseFirst}
+            returnKeyType="next"
+          />
+
+          <Text style={[styles.optionalFieldLabel, { marginTop: 14 }]}>
+            <Feather name="star" size={12} color={colors.mutedForeground} />
+            {"  "}Ingredients to prioritize:
+          </Text>
+          <Text style={styles.optionalHelperText}>
+            Tell us anything you specifically want to cook with this week.
+          </Text>
+          <TextInput
+            style={styles.optionalInput}
+            placeholder="chicken, salmon, fresh basil, ground turkey…"
+            placeholderTextColor={colors.mutedForeground}
+            value={prioritize}
+            onChangeText={setPrioritize}
             returnKeyType="done"
           />
+          <View style={styles.prioritizeChips}>
+            {PRIORITIZE_CHIPS.map((chip) => {
+              const parts = prioritize.split(",").map((s) => s.trim()).filter(Boolean);
+              const active = parts.includes(chip);
+              return (
+                <Pressable
+                  key={chip}
+                  style={[styles.prioritizeChip, active && styles.prioritizeChipActive]}
+                  onPress={() => togglePrioritizeChip(chip)}
+                >
+                  <Text style={[styles.prioritizeChipText, active && styles.prioritizeChipTextActive]}>
+                    {chip}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
 
         {/* Pantry Confirmation Panel */}
