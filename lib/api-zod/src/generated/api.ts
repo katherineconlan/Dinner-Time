@@ -27,7 +27,8 @@ export const GenerateRecipesBody = zod.object({
   "preferences": zod.array(zod.string()).optional().describe('List of preference tags selected by the user'),
   "avoid": zod.string().optional().describe('Ingredients or characteristics to avoid (e.g. onions, spicy food)'),
   "use_first": zod.string().optional().describe('Ingredients to prioritize using before they go bad'),
-  "prioritize": zod.string().optional().describe('Ingredients the user specifically wants to cook with this week (high-priority but not strict)')
+  "prioritize": zod.string().optional().describe('Ingredients the user specifically wants to cook with this week (high-priority but not strict)'),
+  "effort_level": zod.enum(['super_easy', 'easy', 'medium', 'full']).optional().describe('How much cooking effort the user is willing to put in tonight')
 })
 
 export const GenerateRecipesResponse = zod.object({

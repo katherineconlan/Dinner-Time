@@ -20,6 +20,19 @@ export const GenerateRecipesRequestMode = {
   preferences: 'preferences',
 } as const;
 
+/**
+ * How much cooking effort the user is willing to put in tonight
+ */
+export type GenerateRecipesRequestEffortLevel = typeof GenerateRecipesRequestEffortLevel[keyof typeof GenerateRecipesRequestEffortLevel];
+
+
+export const GenerateRecipesRequestEffortLevel = {
+  super_easy: 'super_easy',
+  easy: 'easy',
+  medium: 'medium',
+  full: 'full',
+} as const;
+
 export interface GenerateRecipesRequest {
   /** Whether generating from ingredients or preferences */
   mode: GenerateRecipesRequestMode;
@@ -33,6 +46,8 @@ export interface GenerateRecipesRequest {
   use_first?: string;
   /** Ingredients the user specifically wants to cook with this week (high-priority but not strict) */
   prioritize?: string;
+  /** How much cooking effort the user is willing to put in tonight */
+  effort_level?: GenerateRecipesRequestEffortLevel;
 }
 
 export interface GroceryCategories {

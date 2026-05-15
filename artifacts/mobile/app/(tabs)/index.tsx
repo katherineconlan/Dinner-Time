@@ -54,6 +54,13 @@ const MORE_PREFERENCES = [
 
 const PRIORITIZE_CHIPS = ["chicken", "ground beef", "salmon", "pasta", "potatoes", "rice", "beans", "bacon"];
 
+const EFFORT_LEVELS: { label: string; value: "super_easy" | "easy" | "medium" | "full" }[] = [
+  { label: "Super Easy", value: "super_easy" },
+  { label: "Easy", value: "easy" },
+  { label: "Medium Effort", value: "medium" },
+  { label: "Full Capacity", value: "full" },
+];
+
 export default function FindDinnerScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -113,6 +120,11 @@ export default function FindDinnerScreen() {
   const [showSuggestions, setShowSuggestions] = React.useState(false);
   const suggestionChevronAnim = useRef(new Animated.Value(0)).current;
 
+  // Effort level selector
+  const [effortLevel, setEffortLevel] = React.useState<"super_easy" | "easy" | "medium" | "full" | null>(null);
+  const [effortExpanded, setEffortExpanded] = React.useState(false);
+  const effortChevronAnim = useRef(new Animated.Value(0)).current;
+
   const handleToggleOptional = () => {
     if (Platform.OS !== "web") Haptics.selectionAsync();
     LayoutAnimation.configureNext({
@@ -151,6 +163,27 @@ export default function FindDinnerScreen() {
   };
 
   const suggestionChevronRotate = suggestionChevronAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "180deg"],
+  });
+
+  const handleToggleEffort = () => {
+    if (Platform.OS !== "web") Haptics.selectionAsync();
+    LayoutAnimation.configureNext({
+      duration: 220,
+      create: { type: "easeInEaseOut", property: "opacity" },
+      update: { type: "easeInEaseOut" },
+      delete: { type: "easeInEaseOut", property: "opacity" },
+    });
+    Animated.timing(effortChevronAnim, {
+      toValue: effortExpanded ? 0 : 1,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
+    setEffortExpanded((v) => !v);
+  };
+
+  const effortChevronRotate = effortChevronAnim.interpolate({
     inputRange: [0, 1],
     outputRange: ["0deg", "180deg"],
   });
@@ -358,7 +391,7 @@ export default function FindDinnerScreen() {
     const useFirstTrimmed = parseIngredientText(useFirst) || undefined;
     const prioritizeTrimmed = parseIngredientText(prioritize) || undefined;
     if (mode === "ingredients") {
-      mutate({ data: { mode: "ingredients", ingredients: parseIngredientText(ingredients), avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed } });
+      mutate({ data: { mode: "ingredients", ingredients: parseIngredientText(ingredients), avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed, effort_level: effortLevel ?? undefined } });
     } else {
       mutate({ data: { mode: "preferences", preferences: selectedPreferences, avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed } });
     }
@@ -377,7 +410,7 @@ export default function FindDinnerScreen() {
     const avoidTrimmed = avoid.trim() || undefined;
     const useFirstTrimmed = parseIngredientText(useFirst) || undefined;
     const prioritizeTrimmed = parseIngredientText(prioritize) || undefined;
-    mutate({ data: { mode: "ingredients", ingredients: combined, avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed } });
+    mutate({ data: { mode: "ingredients", ingredients: combined, avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed, effort_level: effortLevel ?? undefined } });
   };
 
   const canGenerate = mode === "ingredients" ? ingredients.trim().length > 0 : selectedPreferences.length > 0;
@@ -732,6 +765,51 @@ export default function FindDinnerScreen() {
     prioritizeChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
     prioritizeChipText: { fontSize: 13, fontFamily: "Inter_500Medium", color: colors.tagInactiveText },
     prioritizeChipTextActive: { color: colors.tagActiveText },
+    effortCard: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginBottom: 14,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+      overflow: "hidden",
+    },
+    effortToggleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    effortLabelText: {
+      fontSize: 13,
+      fontFamily: "Inter_600SemiBold",
+      color: colors.foreground,
+      letterSpacing: 0.7,
+      textTransform: "uppercase",
+    },
+    effortSelectedText: {
+      fontSize: 13,
+      fontFamily: "Inter_500Medium",
+      color: colors.primary,
+      marginTop: 3,
+    },
+    effortChips: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+      marginTop: 14,
+    },
+    effortChip: {
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 20,
+      backgroundColor: colors.secondary,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+    },
+    effortChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    effortChipText: { fontSize: 13, fontFamily: "Inter_500Medium", color: colors.tagInactiveText },
+    effortChipTextActive: { color: colors.tagActiveText },
     generateBtn: { borderRadius: 16, overflow: "hidden", marginBottom: 20 },
     generateBtnInner: {
       flexDirection: "row",
@@ -1250,6 +1328,46 @@ export default function FindDinnerScreen() {
                   </View>
                 )}
               </>
+            )}
+          </View>
+        )}
+
+        {/* Effort Level — ingredients mode only, not in confirmation flow */}
+        {mode === "ingredients" && !showingConfirmation && (
+          <View style={styles.effortCard}>
+            <Pressable style={styles.effortToggleRow} onPress={handleToggleEffort}>
+              <View>
+                <Text style={styles.effortLabelText}>Effort Level</Text>
+                {effortLevel && !effortExpanded && (
+                  <Text style={styles.effortSelectedText}>
+                    {EFFORT_LEVELS.find((e) => e.value === effortLevel)?.label}
+                  </Text>
+                )}
+              </View>
+              <Animated.View style={{ transform: [{ rotate: effortChevronRotate }] }}>
+                <Feather name="chevron-down" size={16} color={colors.mutedForeground} />
+              </Animated.View>
+            </Pressable>
+            {effortExpanded && (
+              <View style={styles.effortChips}>
+                {EFFORT_LEVELS.map((level) => {
+                  const active = effortLevel === level.value;
+                  return (
+                    <Pressable
+                      key={level.value}
+                      style={[styles.effortChip, active && styles.effortChipActive]}
+                      onPress={() => {
+                        if (Platform.OS !== "web") Haptics.selectionAsync();
+                        setEffortLevel(active ? null : level.value);
+                      }}
+                    >
+                      <Text style={[styles.effortChipText, active && styles.effortChipTextActive]}>
+                        {level.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
             )}
           </View>
         )}

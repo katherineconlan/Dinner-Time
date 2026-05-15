@@ -5,13 +5,14 @@ const router = Router();
 
 router.post("/recipes/generate", async (req, res) => {
   try {
-    const { mode, ingredients, preferences, avoid, use_first, prioritize } = req.body as {
+    const { mode, ingredients, preferences, avoid, use_first, prioritize, effort_level } = req.body as {
       mode: "ingredients" | "preferences";
       ingredients?: string;
       preferences?: string[];
       avoid?: string;
       use_first?: string;
       prioritize?: string;
+      effort_level?: "super_easy" | "easy" | "medium" | "full";
     };
 
     if (mode !== "ingredients" && mode !== "preferences") {
@@ -38,6 +39,16 @@ router.post("/recipes/generate", async (req, res) => {
 
     if (avoid && avoid.trim()) {
       userContext += `\n\nIMPORTANT: Do NOT suggest any recipes that contain or prominently feature: ${avoid.trim()}. Strictly avoid these in all 3 suggestions.`;
+    }
+
+    const effortInstructions: Record<string, string> = {
+      super_easy: "EFFORT LEVEL — SUPER EASY: All 3 recipes must be extremely simple. Think one-pan meals, assembly-style dishes, or dump-and-heat cooking. Under 15 minutes total, 3–5 steps max, minimal chopping, very few ingredients, and almost no cleanup. Examples: quesadillas, wraps, simple pasta, scrambled eggs with toast.",
+      easy: "EFFORT LEVEL — EASY: Keep all 3 recipes simple and low-stress. Straightforward weeknight dinners with familiar techniques, under 30 minutes, limited chopping, and easy cleanup. No complicated methods.",
+      medium: "EFFORT LEVEL — MEDIUM: Recipes can involve moderate prep — some chopping, a few cooking steps, and up to 45–60 minutes total. A little more involved but still approachable for a weeknight.",
+      full: "EFFORT LEVEL — FULL CAPACITY: The user is ready to cook tonight! Suggest more ambitious recipes — layered flavors, longer cook times, multiple components, more steps, richer techniques. Think braises, homemade sauces, or multi-component dishes.",
+    };
+    if (effort_level && effortInstructions[effort_level]) {
+      userContext += `\n\n${effortInstructions[effort_level]}`;
     }
 
     const systemPrompt = `You are a warm, friendly meal planning assistant helping busy moms decide what to cook for dinner tonight. 
