@@ -1292,11 +1292,11 @@ export default function FindDinnerScreen() {
                   onSubmitEditing={() => Keyboard.dismiss()}
                 />
 
-                <Text style={[styles.optionalFieldLabel, { marginTop: 22 }]}>
+                <Text style={[styles.optionalFieldLabel, { marginTop: 22, marginBottom: 3 }]}>
                   <Feather name="star" size={12} color={colors.mutedForeground} />
                   {"  "}Ingredients to prioritize:
                 </Text>
-                <Text style={styles.optionalHelperText}>Tell us anything you specifically want to cook with this week.</Text>
+                <Text style={styles.optionalHelperText}>Anything you specifically want to cook with this week.</Text>
                 <TextInput
                   style={styles.optionalInput}
                   placeholder="chicken and salmon, or whatever you want to cook with this week"
