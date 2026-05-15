@@ -92,6 +92,19 @@ export default function FindDinnerScreen() {
   // Landing screen — shown on first open, hidden once user picks a mode
   const [showLanding, setShowLanding] = React.useState(true);
 
+  // Extra bottom padding injected while the keyboard is open so the CTA
+  // remains reachable above the keyboard without making it permanently sticky.
+  const [keyboardPadding, setKeyboardPadding] = React.useState(0);
+  React.useEffect(() => {
+    const show = Keyboard.addListener("keyboardDidShow", (e) => {
+      setKeyboardPadding(e.endCoordinates.height);
+    });
+    const hide = Keyboard.addListener("keyboardDidHide", () => {
+      setKeyboardPadding(0);
+    });
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+
   // "Anything else to know?" outer card expand/collapse (collapsed by default)
   const [optionalExpanded, setOptionalExpanded] = React.useState(false);
   const optionalChevronAnim = useRef(new Animated.Value(0)).current;
@@ -968,7 +981,7 @@ export default function FindDinnerScreen() {
     <View style={styles.container}>
       <KeyboardAwareScrollViewCompat
         ref={scrollRef}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, keyboardPadding > 0 && { paddingBottom: bottomPad + 16 + keyboardPadding }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
