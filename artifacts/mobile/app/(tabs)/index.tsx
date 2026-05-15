@@ -771,7 +771,7 @@ export default function FindDinnerScreen() {
       borderWidth: 1,
       borderColor: colors.border,
       marginBottom: 14,
-      paddingHorizontal: 16,
+      paddingHorizontal: 20,
       paddingVertical: 14,
       overflow: "hidden",
     },
