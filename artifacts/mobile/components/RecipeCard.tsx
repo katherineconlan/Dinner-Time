@@ -150,6 +150,7 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
       color: colors.foreground,
       marginBottom: 8,
       lineHeight: 26,
+      flexShrink: 1,
     },
     whyText: {
       fontSize: 14,

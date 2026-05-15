@@ -99,12 +99,14 @@ export function SavedMealCard({ recipe }: SavedMealCardProps) {
     titleArea: {
       flex: 1,
       marginRight: 12,
+      minWidth: 0,
     },
     title: {
       fontSize: 18,
       fontFamily: "Inter_700Bold",
       color: colors.foreground,
       lineHeight: 24,
+      flexShrink: 1,
     },
     metaRow: {
       flexDirection: "row",
