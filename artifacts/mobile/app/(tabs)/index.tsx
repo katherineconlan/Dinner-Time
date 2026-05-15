@@ -782,7 +782,7 @@ export default function FindDinnerScreen() {
     },
     effortLabelText: {
       fontSize: 13,
-      fontFamily: "Inter_600SemiBold",
+      fontFamily: "Inter_700Bold",
       color: colors.foreground,
       letterSpacing: 0.7,
       textTransform: "uppercase",
