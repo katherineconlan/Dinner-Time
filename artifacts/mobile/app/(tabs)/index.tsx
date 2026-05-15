@@ -735,11 +735,13 @@ export default function FindDinnerScreen() {
       flex: 1,
       backgroundColor: colors.background,
       paddingHorizontal: 24,
+      justifyContent: "center",
+      paddingTop: topPad,
+      paddingBottom: insets.bottom + 80,
     },
     landingTop: {
       alignItems: "center",
-      paddingTop: topPad + 48,
-      paddingBottom: 40,
+      paddingBottom: 36,
     },
     landingIconWrap: {
       width: 72,
