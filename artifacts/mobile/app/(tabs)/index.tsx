@@ -1310,7 +1310,7 @@ export default function FindDinnerScreen() {
                   <Feather name="star" size={12} color={colors.foreground} />
                   {"  "}Ingredients to prioritize:
                 </Text>
-                <Text style={styles.optionalHelperText}>Ingredients you want to feature this week.</Text>
+
                 <TextInput
                   style={styles.optionalInput}
                   placeholder="chicken and salmon, or whatever you want to cook with this week"
