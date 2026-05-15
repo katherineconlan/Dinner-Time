@@ -348,6 +348,7 @@ export default function PlannerScreen() {
             <Text style={styles.statLabel}>Days{"\n"}open</Text>
           </View>
           <Pressable
+            style={{ flex: 1 }}
             onPress={handleGroceryCardPress}
             onPressIn={handleGroceryCardPressIn}
             onPressOut={handleGroceryCardPressOut}
@@ -355,21 +356,11 @@ export default function PlannerScreen() {
             <Animated.View
               style={[
                 styles.statCard,
-                {
-                  transform: [{ scale: groceryCardScale }],
-                  borderColor: colors.primary,
-                  borderWidth: 1.5,
-                },
+                { transform: [{ scale: groceryCardScale }] },
               ]}
             >
               <Text style={styles.statNumber}>{totalMissing}</Text>
               <Text style={styles.statLabel}>Items{"\n"}to grab</Text>
-              <Feather
-                name="chevron-right"
-                size={12}
-                color={colors.primary}
-                style={{ marginTop: 4, opacity: 0.7 }}
-              />
             </Animated.View>
           </Pressable>
         </View>
