@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Alert,
   Animated,
+  LayoutAnimation,
   Platform,
   Pressable,
   ScrollView,
@@ -26,10 +27,24 @@ import { useDetectIngredients, useGenerateRecipes } from "@workspace/api-client-
 const PREFERENCES = [
   { label: "Quick", icon: "zap" as const },
   { label: "Healthy", icon: "heart" as const },
-  { label: "Cheap", icon: "tag" as const },
+  { label: "Low Effort", icon: "moon" as const },
   { label: "Comfort Food", icon: "coffee" as const },
   { label: "Kid Friendly", icon: "smile" as const },
-  { label: "High Protein", icon: "activity" as const },
+  { label: "Cheap", icon: "tag" as const },
+  { label: "Pasta", icon: "wind" as const },
+  { label: "Soup", icon: "droplet" as const },
+  { label: "Salad", icon: "sun" as const },
+];
+
+const MORE_PREFERENCES = [
+  { label: "Italian", icon: "globe" as const },
+  { label: "Mexican", icon: "map-pin" as const },
+  { label: "American Comfort", icon: "home" as const },
+  { label: "BBQ", icon: "thermometer" as const },
+  { label: "Mediterranean", icon: "anchor" as const },
+  { label: "Treat Yourself", icon: "star" as const },
+  { label: "Casserole", icon: "layers" as const },
+  { label: "Sandwiches", icon: "minus" as const },
   { label: "Crockpot", icon: "clock" as const },
 ];
 
@@ -49,8 +64,31 @@ export default function HomeScreen() {
   } = useRecipes();
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const chevronAnim = useRef(new Animated.Value(0)).current;
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [scanError, setScanError] = React.useState<string | null>(null);
+  const [moreExpanded, setMoreExpanded] = React.useState(false);
+
+  const handleToggleMore = () => {
+    if (Platform.OS !== "web") Haptics.selectionAsync();
+    LayoutAnimation.configureNext({
+      duration: 260,
+      create: { type: "easeInEaseOut", property: "opacity" },
+      update: { type: "easeInEaseOut" },
+      delete: { type: "easeInEaseOut", property: "opacity" },
+    });
+    Animated.timing(chevronAnim, {
+      toValue: moreExpanded ? 0 : 1,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
+    setMoreExpanded((v) => !v);
+  };
+
+  const chevronRotate = chevronAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "180deg"],
+  });
 
   // Pantry confirmation state
   const [detectedIngredients, setDetectedIngredients] = React.useState<string[]>([]);
@@ -490,6 +528,35 @@ export default function HomeScreen() {
       fontSize: 14,
       fontFamily: "Inter_500Medium",
     },
+    moreToggle: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      marginTop: 14,
+      alignSelf: "flex-start",
+      paddingVertical: 4,
+    },
+    moreToggleText: {
+      fontSize: 13,
+      fontFamily: "Inter_600SemiBold",
+      color: colors.mutedForeground,
+    },
+    morePrefGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+      marginTop: 12,
+      paddingTop: 12,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    morePrefTag: {
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+    },
+    morePrefTagText: {
+      fontSize: 13,
+    },
     generateBtn: {
       borderRadius: 16,
       overflow: "hidden",
@@ -752,9 +819,7 @@ export default function HomeScreen() {
                       <Text
                         style={[
                           styles.prefTagText,
-                          {
-                            color: isActive ? "#FFFFFF" : colors.foreground,
-                          },
+                          { color: isActive ? "#FFFFFF" : colors.foreground },
                         ]}
                       >
                         {pref.label}
@@ -763,6 +828,59 @@ export default function HomeScreen() {
                   );
                 })}
               </View>
+
+              {/* More Ideas expander */}
+              <Pressable style={styles.moreToggle} onPress={handleToggleMore}>
+                <Text style={styles.moreToggleText}>More Ideas</Text>
+                <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
+                  <Feather name="chevron-down" size={15} color={colors.mutedForeground} />
+                </Animated.View>
+              </Pressable>
+
+              {moreExpanded && (
+                <View style={styles.morePrefGrid}>
+                  {MORE_PREFERENCES.map((pref) => {
+                    const isActive = selectedPreferences.includes(pref.label);
+                    return (
+                      <Pressable
+                        key={pref.label}
+                        style={({ pressed }) => [
+                          styles.prefTag,
+                          styles.morePrefTag,
+                          {
+                            backgroundColor: isActive
+                              ? colors.primary
+                              : colors.card,
+                            borderColor: isActive
+                              ? colors.primary
+                              : colors.border,
+                            opacity: pressed ? 0.85 : 1,
+                          },
+                        ]}
+                        onPress={() => {
+                          if (Platform.OS !== "web") Haptics.selectionAsync();
+                          togglePreference(pref.label);
+                        }}
+                      >
+                        <Feather
+                          name={pref.icon}
+                          size={13}
+                          color={isActive ? "#FFFFFF" : colors.mutedForeground}
+                        />
+                        <Text
+                          style={[
+                            styles.prefTagText,
+                            styles.morePrefTagText,
+                            { color: isActive ? "#FFFFFF" : colors.foreground },
+                          ]}
+                        >
+                          {pref.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
             </>
           )}
         </View>
