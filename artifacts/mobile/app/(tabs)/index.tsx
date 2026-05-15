@@ -22,6 +22,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GroceryList } from "@/components/GroceryList";
+import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { RecipeCard } from "@/components/RecipeCard";
 import { Recipe, useRecipes } from "@/context/RecipeContext";
 import { useColors } from "@/hooks/useColors";
@@ -965,7 +966,7 @@ export default function FindDinnerScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView
+      <KeyboardAwareScrollViewCompat
         ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -1408,7 +1409,7 @@ export default function FindDinnerScreen() {
 
         {/* Grocery List */}
         {(recipes.length > 0 || groceryItems.length > 0) && <GroceryList />}
-      </ScrollView>
+      </KeyboardAwareScrollViewCompat>
     </View>
   );
 }
