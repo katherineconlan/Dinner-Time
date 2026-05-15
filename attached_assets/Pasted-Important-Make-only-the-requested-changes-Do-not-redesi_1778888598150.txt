@@ -1,0 +1,64 @@
+Important:
+- Make only the requested changes.
+- Do not redesign or restyle the app.
+- Do not change unrelated components or behavior.
+- Preserve existing saved meals, grocery list data, and persistence.
+- Keep all changes backwards-compatible with existing saved meal objects.
+
+Please add a Favorites feature for saved meals using a heart button.
+
+Goal:
+Users should be able to mark saved meals as favorites, then filter the Saved Meals tab to show only favorited meals.
+
+Requirements:
+
+1. Add heart button to recipe cards
+- Add a heart icon/button next to the existing bookmark/save icon on recipe cards.
+- Do not remove or change the existing bookmark/save behavior.
+- The heart should visually indicate whether the meal is favorited or not.
+- Tapping the heart should toggle favorite/unfavorite.
+- Keep the styling consistent with the existing app design.
+- Do not change card layout beyond the minimum needed to fit the heart next to the bookmark.
+
+2. Store favorite state safely
+- Add a backwards-compatible optional field to saved meal objects, such as `isFavorite: boolean`.
+- Existing saved meals should continue working even if they do not already have this field.
+- Existing saved meals should default to `isFavorite: false` unless the user hearts them.
+- Favorite state should persist after closing and reopening the app.
+- Do not rename, delete, migrate, or restructure existing saved meal fields unless absolutely necessary.
+
+3. Generated meal behavior
+- If a user hearts a generated meal that is not yet saved, save it to Saved Meals and mark it as favorite.
+- If a user taps the existing bookmark/save icon, keep the current save behavior unchanged.
+- If a meal is already saved, the heart should update the existing saved meal rather than creating a duplicate.
+- Use the meal’s existing unique ID if available. If not, match carefully by stable fields like title + ingredients to avoid duplicates.
+
+4. Saved Meals behavior
+- In the Saved Meals tab, show the heart state for each saved meal card.
+- Tapping the heart on a saved meal should toggle favorite/unfavorite.
+- The change should persist immediately.
+- Unfavoriting a meal should not delete it from Saved Meals.
+
+5. Favorites filter
+- Add a “Favorites” filter chip on the Saved Meals tab.
+- When selected, show only saved meals where `isFavorite === true`.
+- Keep existing filters/search behavior intact.
+- Search should still work normally with the Favorites filter if both are active.
+- If no favorites exist, show a simple empty state consistent with the existing empty-state style.
+
+6. Data safety
+- Preserve all existing saved meals.
+- Preserve all grocery list data.
+- Preserve all meal plan / This Week data.
+- Do not reset AsyncStorage/local storage.
+- Do not change storage keys unless absolutely necessary.
+
+7. Testing checklist
+Please verify:
+- Existing saved meals still appear.
+- Hearting a saved meal persists after app refresh/reopen.
+- Unhearting removes it from Favorites but does not delete it.
+- Hearting a generated meal saves it and marks it as favorite.
+- Bookmark/save still works exactly as before.
+- No duplicate saved meals are created when toggling favorite.
+- Favorites filter works with and without search.

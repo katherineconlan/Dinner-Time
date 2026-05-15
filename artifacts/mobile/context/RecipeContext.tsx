@@ -22,6 +22,7 @@ export interface Recipe {
   cook_time: string;
   effort_level?: "super_easy" | "easy" | "medium" | "full";
   effortLevel?: "Super Easy" | "Easy" | "Medium Effort" | "Full Capacity";
+  isFavorite?: boolean;
   ingredients_user_has: string[];
   missing_ingredients: string[];
   grocery_categories: GroceryCategories;
@@ -82,6 +83,9 @@ interface RecipeContextValue {
   saveRecipe: (recipe: Recipe) => void;
   unsaveRecipe: (title: string) => void;
   isRecipeSaved: (title: string) => boolean;
+  favoriteRecipe: (recipe: Recipe) => void;
+  unfavoriteRecipe: (title: string) => void;
+  isRecipeFavorited: (title: string) => boolean;
   weeklyPlan: WeeklyPlan;
   assignMealToDay: (day: DayName, recipe: Recipe) => void;
   removeMealFromDay: (day: DayName) => void;
@@ -478,6 +482,44 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
     [savedMeals]
   );
 
+  const favoriteRecipe = useCallback((recipe: Recipe) => {
+    setSavedMeals((prev) => {
+      const existingIdx = prev.findIndex((r) => r.title === recipe.title);
+      if (existingIdx >= 0) {
+        const updated = prev.map((r, i) =>
+          i === existingIdx ? { ...r, isFavorite: true } : r
+        );
+        AsyncStorage.setItem(SAVED_MEALS_KEY, JSON.stringify(updated));
+        return updated;
+      }
+      const derivedEffortLevel =
+        recipe.effortLevel ??
+        (recipe.effort_level ? EFFORT_LEVEL_DISPLAY[recipe.effort_level] : undefined);
+      const mealToSave: Recipe = {
+        ...(derivedEffortLevel ? { ...recipe, effortLevel: derivedEffortLevel } : recipe),
+        isFavorite: true,
+      };
+      const updated = [mealToSave, ...prev];
+      AsyncStorage.setItem(SAVED_MEALS_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const unfavoriteRecipe = useCallback((title: string) => {
+    setSavedMeals((prev) => {
+      const updated = prev.map((r) =>
+        r.title === title ? { ...r, isFavorite: false } : r
+      );
+      AsyncStorage.setItem(SAVED_MEALS_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const isRecipeFavorited = useCallback(
+    (title: string) => savedMeals.some((r) => r.title === title && r.isFavorite === true),
+    [savedMeals]
+  );
+
   const assignMealToDay = useCallback((day: DayName, recipe: Recipe) => {
     setWeeklyPlan((prev) => {
       const updated = { ...prev, [day]: recipe };
@@ -539,6 +581,9 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
         saveRecipe,
         unsaveRecipe,
         isRecipeSaved,
+        favoriteRecipe,
+        unfavoriteRecipe,
+        isRecipeFavorited,
         weeklyPlan,
         assignMealToDay,
         removeMealFromDay,

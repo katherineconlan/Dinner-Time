@@ -18,13 +18,14 @@ interface RecipeCardProps {
 
 export function RecipeCard({ recipe, index }: RecipeCardProps) {
   const colors = useColors();
-  const { addMissingIngredients, saveRecipe, unsaveRecipe, isRecipeSaved } = useRecipes();
+  const { addMissingIngredients, saveRecipe, unsaveRecipe, isRecipeSaved, favoriteRecipe, unfavoriteRecipe, isRecipeFavorited } = useRecipes();
   const [showSteps, setShowSteps] = useState(false);
   const [added, setAdded] = useState(false);
   const [selectedItems, setSelectedItems] = useState<Set<number>>(
     () => new Set(recipe.missing_ingredients.map((_, i) => i))
   );
   const saved = isRecipeSaved(recipe.title);
+  const favorited = isRecipeFavorited(recipe.title);
 
   const handleToggleSave = () => {
     if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -32,6 +33,15 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
       unsaveRecipe(recipe.title);
     } else {
       saveRecipe(recipe);
+    }
+  };
+
+  const handleToggleFavorite = () => {
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (favorited) {
+      unfavoriteRecipe(recipe.title);
+    } else {
+      favoriteRecipe(recipe);
     }
   };
 
@@ -108,6 +118,19 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
       flexDirection: "row",
       alignItems: "center",
       gap: 8,
+    },
+    rightActions: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    heartBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1.5,
     },
     saveBtn: {
       width: 36,
@@ -262,23 +285,42 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
             <Text style={styles.cookTimeText}>{recipe.cook_time}</Text>
           </View>
         </View>
-        <Pressable
-          style={({ pressed }) => [
-            styles.saveBtn,
-            {
-              backgroundColor: saved ? colors.secondary : "transparent",
-              borderColor: saved ? colors.primary : colors.border,
-              opacity: pressed ? 0.7 : 1,
-            },
-          ]}
-          onPress={handleToggleSave}
-        >
-          <Feather
-            name="bookmark"
-            size={16}
-            color={saved ? colors.primary : colors.mutedForeground}
-          />
-        </Pressable>
+        <View style={styles.rightActions}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.heartBtn,
+              {
+                backgroundColor: favorited ? "#FFF1F2" : "transparent",
+                borderColor: favorited ? "#E11D48" : colors.border,
+                opacity: pressed ? 0.7 : 1,
+              },
+            ]}
+            onPress={handleToggleFavorite}
+          >
+            <Feather
+              name="heart"
+              size={16}
+              color={favorited ? "#E11D48" : colors.mutedForeground}
+            />
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.saveBtn,
+              {
+                backgroundColor: saved ? colors.secondary : "transparent",
+                borderColor: saved ? colors.primary : colors.border,
+                opacity: pressed ? 0.7 : 1,
+              },
+            ]}
+            onPress={handleToggleSave}
+          >
+            <Feather
+              name="bookmark"
+              size={16}
+              color={saved ? colors.primary : colors.mutedForeground}
+            />
+          </Pressable>
+        </View>
       </View>
 
       <Text style={styles.title}>{recipe.title}</Text>

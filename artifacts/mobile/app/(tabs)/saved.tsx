@@ -16,11 +16,14 @@ import { useColors } from "@/hooks/useColors";
 
 const EFFORT_FILTERS: { label: string; value: string }[] = [
   { label: "All", value: "all" },
+  { label: "Favorites", value: "favorites" },
   { label: "Super Easy", value: "super_easy" },
   { label: "Easy", value: "easy" },
   { label: "Medium Effort", value: "medium" },
   { label: "Full Capacity", value: "full" },
 ];
+
+const HEART_ACTIVE = "#E11D48";
 
 function matchesSearch(recipe: Recipe, query: string): boolean {
   if (!query.trim()) return true;
@@ -43,6 +46,7 @@ const EFFORT_CHIP_TO_LABEL: Record<string, string> = {
 
 function matchesFilter(recipe: Recipe, filter: string): boolean {
   if (filter === "all") return true;
+  if (filter === "favorites") return recipe.isFavorite === true;
   if (!recipe.effortLevel) return false;
   return recipe.effortLevel === EFFORT_CHIP_TO_LABEL[filter];
 }
@@ -258,11 +262,19 @@ export default function SavedMealsScreen() {
         ) : filteredMeals.length === 0 ? (
           <View style={styles.emptyState}>
             <View style={styles.emptyIcon}>
-              <Feather name="search" size={30} color={colors.primary} />
+              <Feather
+                name={activeFilter === "favorites" ? "heart" : "search"}
+                size={30}
+                color={activeFilter === "favorites" ? "#E11D48" : colors.primary}
+              />
             </View>
-            <Text style={styles.emptyTitle}>No matches</Text>
+            <Text style={styles.emptyTitle}>
+              {activeFilter === "favorites" ? "No favorites yet" : "No matches"}
+            </Text>
             <Text style={styles.emptySubtext}>
-              Try a different search or filter, or tap "All" to see everything.
+              {activeFilter === "favorites"
+                ? "Tap the heart icon on any saved meal to add it to your favorites."
+                : "Try a different search or filter, or tap \"All\" to see everything."}
             </Text>
           </View>
         ) : (

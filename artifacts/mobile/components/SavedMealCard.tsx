@@ -11,7 +11,8 @@ interface SavedMealCardProps {
 
 export function SavedMealCard({ recipe }: SavedMealCardProps) {
   const colors = useColors();
-  const { unsaveRecipe, addMissingIngredients } = useRecipes();
+  const { unsaveRecipe, addMissingIngredients, favoriteRecipe, unfavoriteRecipe, isRecipeFavorited } = useRecipes();
+  const favorited = isRecipeFavorited(recipe.title);
   const [expanded, setExpanded] = useState(false);
   const [showSteps, setShowSteps] = useState(false);
   const [added, setAdded] = useState(false);
@@ -27,6 +28,15 @@ export function SavedMealCard({ recipe }: SavedMealCardProps) {
   const handleUnsave = () => {
     if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     unsaveRecipe(recipe.title);
+  };
+
+  const handleToggleFavorite = () => {
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (favorited) {
+      unfavoriteRecipe(recipe.title);
+    } else {
+      favoriteRecipe(recipe);
+    }
   };
 
   const handleToggleItem = (idx: number) => {
@@ -128,6 +138,19 @@ export function SavedMealCard({ recipe }: SavedMealCardProps) {
       color: colors.primary,
       fontSize: 12,
       fontFamily: "Inter_600SemiBold",
+    },
+    rightActions: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    heartBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1.5,
     },
     unsaveBtn: {
       width: 36,
@@ -274,13 +297,33 @@ export function SavedMealCard({ recipe }: SavedMealCardProps) {
               </View>
             </View>
           </View>
-          <Pressable
-            style={({ pressed }) => [styles.unsaveBtn, { opacity: pressed ? 0.7 : 1 }]}
-            onPress={handleUnsave}
-            hitSlop={8}
-          >
-            <Feather name="trash-2" size={16} color="#DC2626" />
-          </Pressable>
+          <View style={styles.rightActions}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.heartBtn,
+                {
+                  backgroundColor: favorited ? "#FFF1F2" : "transparent",
+                  borderColor: favorited ? "#E11D48" : colors.border,
+                  opacity: pressed ? 0.7 : 1,
+                },
+              ]}
+              onPress={handleToggleFavorite}
+              hitSlop={8}
+            >
+              <Feather
+                name="heart"
+                size={16}
+                color={favorited ? "#E11D48" : colors.mutedForeground}
+              />
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [styles.unsaveBtn, { opacity: pressed ? 0.7 : 1 }]}
+              onPress={handleUnsave}
+              hitSlop={8}
+            >
+              <Feather name="trash-2" size={16} color="#DC2626" />
+            </Pressable>
+          </View>
         </View>
 
         <View style={styles.previewRow}>
