@@ -1382,7 +1382,9 @@ export default function FindDinnerScreen() {
             </View>
             <Text style={styles.emptyTitle}>Let's figure out dinner together</Text>
             <Text style={styles.emptySubtext}>
-              Tell me what's in your fridge or pick a vibe — I'll come up with three ideas that actually work for tonight.
+              {mode === "ingredients"
+                ? "Tell me what you have — I'll come up with three ideas that actually work for tonight."
+                : "Tell me what you're in the mood for — I'll come up with three ideas that you'll love."}
             </Text>
           </View>
         )}
