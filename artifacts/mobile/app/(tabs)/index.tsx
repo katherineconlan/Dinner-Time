@@ -677,7 +677,7 @@ export default function FindDinnerScreen() {
       marginTop: 18,
     },
     optionalFieldLabel: {
-      fontSize: 13,
+      fontSize: 14,
       fontFamily: "Inter_600SemiBold",
       color: colors.foreground,
       marginBottom: 6,
