@@ -455,10 +455,10 @@ export default function FindDinnerScreen() {
     dismissBtn: { alignItems: "center", paddingVertical: 6 },
     dismissText: { fontSize: 13, fontFamily: "Inter_500Medium", color: colors.mutedForeground },
     inputLabel: {
-      fontSize: 14,
-      fontFamily: "Inter_600SemiBold",
+      fontSize: 16,
+      fontFamily: "Inter_700Bold",
       color: colors.foreground,
-      marginBottom: 10,
+      marginBottom: 14,
     },
     textInput: {
       backgroundColor: colors.background,
