@@ -35,9 +35,11 @@ function NativeTabLayout() {
   const colors = useColors();
   return (
     <NativeTabs
-      screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.mutedForeground,
+      tintColor={colors.primary}
+      iconColor={{ default: colors.mutedForeground, selected: colors.primary }}
+      labelStyle={{
+        default: { color: colors.mutedForeground },
+        selected: { color: colors.primary },
       }}
     >
       <NativeTabs.Trigger name="index">
