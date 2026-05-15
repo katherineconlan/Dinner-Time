@@ -393,10 +393,11 @@ export default function FindDinnerScreen() {
     const avoidTrimmed = avoid.trim() || undefined;
     const useFirstTrimmed = parseIngredientText(useFirst) || undefined;
     const prioritizeTrimmed = parseIngredientText(prioritize) || undefined;
+    const excludeTitles = recipes.length > 0 ? recipes.map((r) => r.title) : undefined;
     if (mode === "ingredients") {
-      mutate({ data: { mode: "ingredients", ingredients: parseIngredientText(ingredients), avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed, effort_level: effortLevel ?? undefined } });
+      mutate({ data: { mode: "ingredients", ingredients: parseIngredientText(ingredients), avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed, effort_level: effortLevel ?? undefined, exclude_titles: excludeTitles } });
     } else {
-      mutate({ data: { mode: "preferences", preferences: selectedPreferences, avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed } });
+      mutate({ data: { mode: "preferences", preferences: selectedPreferences, avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed, exclude_titles: excludeTitles } });
     }
   };
 

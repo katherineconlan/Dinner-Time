@@ -48,6 +48,8 @@ export interface GenerateRecipesRequest {
   prioritize?: string;
   /** How much cooking effort the user is willing to put in tonight */
   effort_level?: GenerateRecipesRequestEffortLevel;
+  /** Titles of recipes already shown — new ideas must be materially different from these */
+  exclude_titles?: string[];
 }
 
 /**

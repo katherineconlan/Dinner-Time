@@ -127,6 +127,11 @@ components:
           type: string
           enum: [super_easy, easy, medium, full]
           description: How much cooking effort the user is willing to put in tonight
+        exclude_titles:
+          type: array
+          items:
+            type: string
+          description: Titles of recipes already shown — new ideas must be materially different from these
       required:
         - mode
     GenerateRecipesResponse:

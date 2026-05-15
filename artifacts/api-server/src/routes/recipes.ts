@@ -44,7 +44,7 @@ const router = Router();
 
 router.post("/recipes/generate", async (req, res) => {
   try {
-    const { mode, ingredients, preferences, avoid, use_first, prioritize, effort_level } = req.body as {
+    const { mode, ingredients, preferences, avoid, use_first, prioritize, effort_level, exclude_titles } = req.body as {
       mode: "ingredients" | "preferences";
       ingredients?: string;
       preferences?: string[];
@@ -52,6 +52,7 @@ router.post("/recipes/generate", async (req, res) => {
       use_first?: string;
       prioritize?: string;
       effort_level?: "super_easy" | "easy" | "medium" | "full";
+      exclude_titles?: string[];
     };
 
     if (mode !== "ingredients" && mode !== "preferences") {
@@ -88,6 +89,10 @@ router.post("/recipes/generate", async (req, res) => {
     };
     if (effort_level && effortInstructions[effort_level]) {
       userContext += `\n\n${effortInstructions[effort_level]}`;
+    }
+
+    if (exclude_titles && exclude_titles.length > 0) {
+      userContext += `\n\nIMPORTANT — VARIETY: The user has already seen these recipes this session: ${exclude_titles.join(", ")}. Do NOT suggest any of these again, and do NOT suggest close variations (e.g. another meatloaf if meatloaf was shown, another skillet dish if a skillet was shown). Generate 3 meaningfully different meal concepts with different proteins, cooking methods, and flavor profiles than those listed.`;
     }
 
     const systemPrompt = `You are a warm, friendly meal planning assistant helping busy moms decide what to cook for dinner tonight. 
