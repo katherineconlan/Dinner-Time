@@ -105,8 +105,36 @@ router.post("/ingredients/detect", async (req, res) => {
   try {
     const { image } = req.body as { image?: string };
 
-    if (!image || !image.startsWith("data:image/")) {
-      res.status(400).json({ error: "A valid base64 image data URL is required." });
+    if (!image) {
+      req.log.warn("Ingredient detect called with no image field");
+      res.status(400).json({ error: "No image was received. Please try again." });
+      return;
+    }
+
+    if (!image.startsWith("data:image/")) {
+      req.log.warn({ prefix: image.slice(0, 30) }, "Ingredient detect received non-image data URL");
+      res.status(400).json({ error: "The image format was not recognised. Please use a JPEG or PNG photo." });
+      return;
+    }
+
+    const mimeMatch = image.match(/^data:(image\/[a-z+]+);base64,/);
+    const mimeType = mimeMatch?.[1] ?? "unknown";
+    const base64Length = image.length - (image.indexOf(",") + 1);
+    const approxBytes = Math.round((base64Length * 3) / 4);
+    req.log.info({ mimeType, approxKB: Math.round(approxBytes / 1024) }, "Ingredient detect: image received");
+
+    const supportedTypes = ["image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"];
+    if (!supportedTypes.includes(mimeType)) {
+      req.log.warn({ mimeType }, "Ingredient detect: unsupported image type");
+      res.status(400).json({
+        error: `Image format "${mimeType}" is not supported. Please use a JPEG or PNG photo.`,
+      });
+      return;
+    }
+
+    if (approxBytes > 8 * 1024 * 1024) {
+      req.log.warn({ approxBytes }, "Ingredient detect: image too large");
+      res.status(400).json({ error: "The photo is too large. Please use a smaller or lower-quality image." });
       return;
     }
 
@@ -142,15 +170,18 @@ router.post("/ingredients/detect", async (req, res) => {
 
     const content = response.choices[0]?.message?.content;
     if (!content) {
-      res.status(500).json({ error: "No response from AI" });
+      req.log.error("Ingredient detect: AI returned no content");
+      res.status(500).json({ error: "No response from AI. Please try again." });
       return;
     }
 
     const parsed = JSON.parse(content) as { ingredients: string[] };
-    res.json({ ingredients: parsed.ingredients ?? [] });
+    const ingredients = parsed.ingredients ?? [];
+    req.log.info({ count: ingredients.length }, "Ingredient detect: success");
+    res.json({ ingredients });
   } catch (err) {
     req.log.error({ err }, "Error detecting ingredients");
-    res.status(500).json({ error: "Failed to detect ingredients. Please try again." });
+    res.status(500).json({ error: "Something went wrong analyzing the photo. Please try again." });
   }
 });
 

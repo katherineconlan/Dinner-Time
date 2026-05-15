@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useRef } from "react";
@@ -8,6 +9,7 @@ import {
   ActivityIndicator,
   Alert,
   Animated,
+  Image,
   LayoutAnimation,
   Platform,
   Pressable,
@@ -112,24 +114,58 @@ export default function HomeScreen() {
   const [editingChipIdx, setEditingChipIdx] = React.useState<number | null>(null);
   const [newIngredientText, setNewIngredientText] = React.useState("");
 
+  // Scanned image preview + retry state
+  const [scannedImageUri, setScannedImageUri] = React.useState<string | null>(null);
+  const [pendingImageUri, setPendingImageUri] = React.useState<string | null>(null);
+
   const { mutate: detectMutate, isPending: isScanning } = useDetectIngredients({
     mutation: {
       onSuccess: (data) => {
         const found = (data as { ingredients: string[] }).ingredients ?? [];
         setScanError(null);
         if (found.length === 0) {
-          setScanError("No ingredients detected — try a clearer or closer photo.");
+          setScanError("No ingredients found — try a clearer photo or one taken closer to the food.");
           return;
         }
         setDetectedIngredients(found);
+        setScannedImageUri(null);
+        setPendingImageUri(null);
         if (Platform.OS !== "web")
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       },
-      onError: () => {
-        setScanError("Couldn't read the photo. Please try again.");
+      onError: (err: unknown) => {
+        console.error("[Scan] Ingredient detection failed:", err);
+        setScanError(
+          "We couldn't identify ingredients from that photo. Make sure the food is visible and well-lit, then try again."
+        );
       },
     },
   });
+
+  const processAndDetect = async (uri: string) => {
+    setScanError(null);
+    try {
+      const manipulated = await ImageManipulator.manipulateAsync(
+        uri,
+        [{ resize: { width: 1024 } }],
+        { compress: 0.75, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+      );
+      if (!manipulated.base64) {
+        setScanError("Couldn't read the photo data. Please try a different photo.");
+        return;
+      }
+      detectMutate({ data: { image: `data:image/jpeg;base64,${manipulated.base64}` } });
+    } catch (err) {
+      console.error("[Scan] Image processing failed:", err);
+      setScanError("Something went wrong preparing the photo. Please try again.");
+    }
+  };
+
+  const handleRetry = () => {
+    if (!pendingImageUri) return;
+    if (Platform.OS !== "web") Haptics.selectionAsync();
+    processAndDetect(pendingImageUri);
+  };
 
   const handleScanPantry = async () => {
     if (Platform.OS !== "web") Haptics.selectionAsync();
@@ -158,22 +194,19 @@ export default function HomeScreen() {
 
       const result =
         source === "camera"
-          ? await ImagePicker.launchCameraAsync({ base64: true, quality: 0.6 })
+          ? await ImagePicker.launchCameraAsync({ quality: 1 })
           : await ImagePicker.launchImageLibraryAsync({
-              base64: true,
-              quality: 0.6,
+              quality: 1,
               mediaTypes: "images",
             });
 
       if (result.canceled || !result.assets?.[0]) return;
       const asset = result.assets[0];
-      if (!asset.base64) {
-        setScanError("Could not read image data. Please try again.");
-        return;
-      }
 
-      const mimeType = asset.mimeType ?? "image/jpeg";
-      detectMutate({ data: { image: `data:${mimeType};base64,${asset.base64}` } });
+      setScannedImageUri(asset.uri);
+      setPendingImageUri(asset.uri);
+      setDetectedIngredients([]);
+      await processAndDetect(asset.uri);
     };
 
     if (Platform.OS === "ios") {
@@ -385,6 +418,34 @@ export default function HomeScreen() {
       fontFamily: "Inter_600SemiBold",
       color: colors.primary,
     },
+    scanPreviewWrapper: {
+      marginTop: 12,
+      borderRadius: 14,
+      overflow: "hidden",
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      position: "relative",
+    },
+    scanPreviewImage: {
+      width: "100%",
+      height: 160,
+    },
+    scanPreviewOverlay: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: "rgba(0,0,0,0.45)",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 10,
+    },
+    scanPreviewOverlayText: {
+      fontSize: 13,
+      fontFamily: "Inter_600SemiBold",
+      color: "#FFFFFF",
+    },
     scanErrorRow: {
       flexDirection: "row",
       alignItems: "flex-start",
@@ -403,6 +464,24 @@ export default function HomeScreen() {
       color: "#B91C1C",
       flex: 1,
       lineHeight: 18,
+    },
+    scanRetryBtn: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      marginTop: 8,
+      alignSelf: "flex-start",
+      paddingVertical: 7,
+      paddingHorizontal: 12,
+      borderRadius: 10,
+      borderWidth: 1.5,
+      borderColor: "#B91C1C",
+      backgroundColor: "#FEF2F2",
+    },
+    scanRetryBtnText: {
+      fontSize: 13,
+      fontFamily: "Inter_600SemiBold",
+      color: "#B91C1C",
     },
     // Pantry confirmation panel
     confirmPanel: {
@@ -858,20 +937,51 @@ export default function HomeScreen() {
                 style={[styles.scanBtn, { opacity: isScanning ? 0.7 : 1 }]}
                 onPress={isScanning ? undefined : handleScanPantry}
               >
-                {isScanning ? (
-                  <ActivityIndicator size="small" color={colors.primary} />
-                ) : (
-                  <Feather name="camera" size={14} color={colors.primary} />
-                )}
+                <Feather name="camera" size={14} color={colors.primary} />
                 <Text style={styles.scanBtnText}>
-                  {isScanning ? "Scanning photo…" : "Scan fridge or pantry photo"}
+                  {scannedImageUri ? "Choose a different photo" : "Scan fridge or pantry photo"}
                 </Text>
               </Pressable>
 
+              {scannedImageUri ? (
+                <View style={styles.scanPreviewWrapper}>
+                  <Image
+                    source={{ uri: scannedImageUri }}
+                    style={styles.scanPreviewImage}
+                    resizeMode="cover"
+                  />
+                  {isScanning ? (
+                    <View style={styles.scanPreviewOverlay}>
+                      <ActivityIndicator size="large" color="#FFFFFF" />
+                      <Text style={styles.scanPreviewOverlayText}>Analyzing your photo…</Text>
+                    </View>
+                  ) : null}
+                </View>
+              ) : isScanning ? (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 }}>
+                  <ActivityIndicator size="small" color={colors.primary} />
+                  <Text style={{ fontSize: 13, fontFamily: "Inter_400Regular", color: colors.mutedForeground }}>
+                    Analyzing your photo…
+                  </Text>
+                </View>
+              ) : null}
+
               {scanError ? (
-                <View style={styles.scanErrorRow}>
-                  <Feather name="alert-circle" size={14} color="#B91C1C" />
-                  <Text style={styles.scanErrorText}>{scanError}</Text>
+                <View>
+                  <View style={styles.scanErrorRow}>
+                    <Feather name="alert-circle" size={14} color="#B91C1C" />
+                    <Text style={styles.scanErrorText}>{scanError}</Text>
+                  </View>
+                  {pendingImageUri ? (
+                    <Pressable
+                      style={({ pressed }) => [styles.scanRetryBtn, { opacity: pressed ? 0.75 : 1 }]}
+                      onPress={handleRetry}
+                      disabled={isScanning}
+                    >
+                      <Feather name="refresh-cw" size={13} color="#B91C1C" />
+                      <Text style={styles.scanRetryBtnText}>Try again with same photo</Text>
+                    </Pressable>
+                  ) : null}
                 </View>
               ) : null}
             </>
