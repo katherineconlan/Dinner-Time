@@ -277,6 +277,25 @@ export default function FindDinnerScreen() {
     setNewIngredientText("");
   };
 
+  // ── Ingredient text normaliser ────────────────────────────────────────────
+  // Accepts natural language ("I have chicken and rice", newlines, etc.)
+  // and returns a clean comma-separated ingredient list for the API.
+  const parseIngredientText = (text: string): string => {
+    if (!text.trim()) return "";
+    const stripped = text
+      .replace(
+        /^(i\s+have\s+|i've\s+(got\s+)?|i\s+need\s+to\s+use\s+|need\s+to\s+use\s+|need\s+to\s+cook\s+|i\s+want\s+to\s+use\s+|using\s+|got\s+|i\s+got\s+)/i,
+        ""
+      )
+      .trim();
+    const items = stripped
+      .split(/[,\n;]+/)
+      .flatMap((part) => part.split(/\band\b/i))
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return items.join(", ");
+  };
+
   // ── Generate recipes mutation ──────────────────────────────────────────────
   const { mutate, isPending } = useGenerateRecipes({
     mutation: {
@@ -297,10 +316,10 @@ export default function FindDinnerScreen() {
     setErrorMsg(null);
     fadeAnim.setValue(0);
     const avoidTrimmed = avoid.trim() || undefined;
-    const useFirstTrimmed = useFirst.trim() || undefined;
-    const prioritizeTrimmed = prioritize.trim() || undefined;
+    const useFirstTrimmed = parseIngredientText(useFirst) || undefined;
+    const prioritizeTrimmed = parseIngredientText(prioritize) || undefined;
     if (mode === "ingredients") {
-      mutate({ data: { mode: "ingredients", ingredients: ingredients.trim(), avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed } });
+      mutate({ data: { mode: "ingredients", ingredients: parseIngredientText(ingredients), avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed } });
     } else {
       mutate({ data: { mode: "preferences", preferences: selectedPreferences, avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed } });
     }
@@ -311,13 +330,14 @@ export default function FindDinnerScreen() {
     setErrorMsg(null);
     fadeAnim.setValue(0);
     const scannedList = detectedIngredients.filter((s) => s.trim()).join(", ");
-    const combined = ingredients.trim() ? `${ingredients.trim()}, ${scannedList}` : scannedList;
+    const parsedTyped = parseIngredientText(ingredients);
+    const combined = parsedTyped ? `${parsedTyped}, ${scannedList}` : scannedList;
     setIngredients(combined);
     setDetectedIngredients([]);
     setNewIngredientText("");
     const avoidTrimmed = avoid.trim() || undefined;
-    const useFirstTrimmed = useFirst.trim() || undefined;
-    const prioritizeTrimmed = prioritize.trim() || undefined;
+    const useFirstTrimmed = parseIngredientText(useFirst) || undefined;
+    const prioritizeTrimmed = parseIngredientText(prioritize) || undefined;
     mutate({ data: { mode: "ingredients", ingredients: combined, avoid: avoidTrimmed, use_first: useFirstTrimmed, prioritize: prioritizeTrimmed } });
   };
 
@@ -1036,7 +1056,7 @@ export default function FindDinnerScreen() {
                 <Text style={styles.inputLabel}>What ingredients do you have?</Text>
                 <TextInput
                   style={styles.textInput}
-                  placeholder="chicken, rice, broccoli, cheese..."
+                  placeholder="chicken and rice, broccoli, or just list what you have"
                   placeholderTextColor={colors.mutedForeground}
                   value={ingredients}
                   onChangeText={setIngredients}
@@ -1046,7 +1066,7 @@ export default function FindDinnerScreen() {
                   blurOnSubmit
                   onSubmitEditing={() => Keyboard.dismiss()}
                 />
-                <Text style={styles.inputHint}>Type what you have — or scan a photo of your fridge below</Text>
+                <Text style={styles.inputHint}>Commas, line breaks, or plain sentences — whatever feels natural</Text>
 
                 <Pressable
                   style={[styles.scanBtn, { opacity: isScanning ? 0.7 : 1 }]}
@@ -1193,7 +1213,7 @@ export default function FindDinnerScreen() {
             </Text>
             <TextInput
               style={styles.optionalInput}
-              placeholder="spinach, bananas, rotisserie chicken, half a bell pepper"
+              placeholder="spinach and bananas, or that leftover rotisserie chicken"
               placeholderTextColor={colors.mutedForeground}
               value={useFirst}
               onChangeText={setUseFirst}
@@ -1208,7 +1228,7 @@ export default function FindDinnerScreen() {
             <Text style={styles.optionalHelperText}>Tell us anything you specifically want to cook with this week.</Text>
             <TextInput
               style={styles.optionalInput}
-              placeholder="chicken, salmon, fresh basil, ground turkey…"
+              placeholder="chicken and salmon, or whatever you want to cook with this week"
               placeholderTextColor={colors.mutedForeground}
               value={prioritize}
               onChangeText={setPrioritize}
