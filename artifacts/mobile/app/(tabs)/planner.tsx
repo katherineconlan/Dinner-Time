@@ -2,8 +2,9 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
+  Animated,
   Platform,
   Pressable,
   ScrollView,
@@ -43,6 +44,31 @@ export default function PlannerScreen() {
   const [pickerDay, setPickerDay] = useState<DayName | null>(null);
   const [showPicker, setShowPicker] = useState(false);
   const [generated, setGenerated] = useState(false);
+
+  const groceryCardScale = useRef(new Animated.Value(1)).current;
+
+  const handleGroceryCardPressIn = () => {
+    Animated.spring(groceryCardScale, {
+      toValue: 0.94,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
+  };
+
+  const handleGroceryCardPressOut = () => {
+    Animated.spring(groceryCardScale, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 30,
+      bounciness: 6,
+    }).start();
+  };
+
+  const handleGroceryCardPress = () => {
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    router.push("/(tabs)/grocery");
+  };
 
   const mealsPlanned = DAYS.filter((d) => weeklyPlan[d] !== null).length;
   const totalMissing = DAYS.reduce((acc, d) => {
@@ -321,10 +347,31 @@ export default function PlannerScreen() {
             <Text style={styles.statNumber}>{7 - mealsPlanned}</Text>
             <Text style={styles.statLabel}>Days{"\n"}open</Text>
           </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>{totalMissing}</Text>
-            <Text style={styles.statLabel}>Items{"\n"}to grab</Text>
-          </View>
+          <Pressable
+            onPress={handleGroceryCardPress}
+            onPressIn={handleGroceryCardPressIn}
+            onPressOut={handleGroceryCardPressOut}
+          >
+            <Animated.View
+              style={[
+                styles.statCard,
+                {
+                  transform: [{ scale: groceryCardScale }],
+                  borderColor: colors.primary,
+                  borderWidth: 1.5,
+                },
+              ]}
+            >
+              <Text style={styles.statNumber}>{totalMissing}</Text>
+              <Text style={styles.statLabel}>Items{"\n"}to grab</Text>
+              <Feather
+                name="chevron-right"
+                size={12}
+                color={colors.primary}
+                style={{ marginTop: 4, opacity: 0.7 }}
+              />
+            </Animated.View>
+          </Pressable>
         </View>
 
         {/* Days */}
