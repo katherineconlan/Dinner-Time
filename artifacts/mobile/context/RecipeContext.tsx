@@ -48,11 +48,16 @@ interface RecipeContextValue {
   setIngredients: (v: string) => void;
   selectedPreferences: string[];
   togglePreference: (pref: string) => void;
+  savedMeals: Recipe[];
+  saveRecipe: (recipe: Recipe) => void;
+  unsaveRecipe: (title: string) => void;
+  isRecipeSaved: (title: string) => boolean;
 }
 
 const RecipeContext = createContext<RecipeContextValue | null>(null);
 
 const GROCERY_STORAGE_KEY = "@whats_for_dinner_grocery_list";
+const SAVED_MEALS_KEY = "@whats_for_dinner_saved_meals";
 
 function categoryForItem(item: string, categories: GroceryCategories): string {
   const cats: Array<[string, string[] | undefined]> = [
@@ -74,6 +79,7 @@ function categoryForItem(item: string, categories: GroceryCategories): string {
 export function RecipeProvider({ children }: { children: React.ReactNode }) {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [groceryItems, setGroceryItems] = useState<GroceryItem[]>([]);
+  const [savedMeals, setSavedMeals] = useState<Recipe[]>([]);
   const [mode, setMode] = useState<"ingredients" | "preferences">("ingredients");
   const [ingredients, setIngredients] = useState("");
   const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
@@ -83,6 +89,15 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
       if (data) {
         try {
           setGroceryItems(JSON.parse(data) as GroceryItem[]);
+        } catch {
+          // ignore parse errors
+        }
+      }
+    });
+    AsyncStorage.getItem(SAVED_MEALS_KEY).then((data) => {
+      if (data) {
+        try {
+          setSavedMeals(JSON.parse(data) as Recipe[]);
         } catch {
           // ignore parse errors
         }
@@ -179,6 +194,28 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
+  const saveRecipe = useCallback((recipe: Recipe) => {
+    setSavedMeals((prev) => {
+      if (prev.some((r) => r.title === recipe.title)) return prev;
+      const updated = [recipe, ...prev];
+      AsyncStorage.setItem(SAVED_MEALS_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const unsaveRecipe = useCallback((title: string) => {
+    setSavedMeals((prev) => {
+      const updated = prev.filter((r) => r.title !== title);
+      AsyncStorage.setItem(SAVED_MEALS_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const isRecipeSaved = useCallback(
+    (title: string) => savedMeals.some((r) => r.title === title),
+    [savedMeals]
+  );
+
   return (
     <RecipeContext.Provider
       value={{
@@ -196,6 +233,10 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
         setIngredients,
         selectedPreferences,
         togglePreference,
+        savedMeals,
+        saveRecipe,
+        unsaveRecipe,
+        isRecipeSaved,
       }}
     >
       {children}

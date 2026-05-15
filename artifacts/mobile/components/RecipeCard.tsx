@@ -19,9 +19,19 @@ interface RecipeCardProps {
 
 export function RecipeCard({ recipe, index }: RecipeCardProps) {
   const colors = useColors();
-  const { addMissingIngredients } = useRecipes();
+  const { addMissingIngredients, saveRecipe, unsaveRecipe, isRecipeSaved } = useRecipes();
   const [showSteps, setShowSteps] = useState(false);
   const [added, setAdded] = useState(false);
+  const saved = isRecipeSaved(recipe.title);
+
+  const handleToggleSave = () => {
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (saved) {
+      unsaveRecipe(recipe.title);
+    } else {
+      saveRecipe(recipe);
+    }
+  };
 
   const handleAddToGrocery = () => {
     if (Platform.OS !== "web") {
@@ -57,6 +67,20 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
       alignItems: "center",
       marginBottom: 12,
       gap: 8,
+      justifyContent: "space-between",
+    },
+    indexBadgeLeft: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    saveBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1.5,
     },
     indexDot: {
       width: 28,
@@ -182,13 +206,32 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
   return (
     <View style={styles.card}>
       <View style={styles.indexBadge}>
-        <View style={styles.indexDot}>
-          <Text style={styles.indexText}>{index + 1}</Text>
+        <View style={styles.indexBadgeLeft}>
+          <View style={styles.indexDot}>
+            <Text style={styles.indexText}>{index + 1}</Text>
+          </View>
+          <View style={styles.cookTimeBadge}>
+            <Feather name="clock" size={12} color={colors.primary} />
+            <Text style={styles.cookTimeText}>{recipe.cook_time}</Text>
+          </View>
         </View>
-        <View style={styles.cookTimeBadge}>
-          <Feather name="clock" size={12} color={colors.primary} />
-          <Text style={styles.cookTimeText}>{recipe.cook_time}</Text>
-        </View>
+        <Pressable
+          style={({ pressed }) => [
+            styles.saveBtn,
+            {
+              backgroundColor: saved ? colors.secondary : "transparent",
+              borderColor: saved ? colors.primary : colors.border,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+          onPress={handleToggleSave}
+        >
+          <Feather
+            name="bookmark"
+            size={16}
+            color={saved ? colors.primary : colors.mutedForeground}
+          />
+        </Pressable>
       </View>
 
       <Text style={styles.title}>{recipe.title}</Text>
