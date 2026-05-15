@@ -764,7 +764,7 @@ export default function FindDinnerScreen() {
     },
     emptyState: {
       alignItems: "center",
-      paddingVertical: 32,
+      paddingVertical: 24,
       paddingHorizontal: 24,
       backgroundColor: colors.card,
       borderRadius: 20,
@@ -773,27 +773,27 @@ export default function FindDinnerScreen() {
       marginBottom: 16,
     },
     emptyIcon: {
-      width: 64,
-      height: 64,
-      borderRadius: 32,
-      backgroundColor: colors.secondary,
+      width: 52,
+      height: 52,
+      borderRadius: 26,
+      backgroundColor: colors.muted,
       alignItems: "center",
       justifyContent: "center",
-      marginBottom: 16,
+      marginBottom: 12,
     },
     emptyTitle: {
-      fontSize: 18,
-      fontFamily: "Inter_700Bold",
+      fontSize: 16,
+      fontFamily: "Inter_600SemiBold",
       color: colors.foreground,
       textAlign: "center",
-      marginBottom: 8,
+      marginBottom: 6,
     },
     emptySubtext: {
-      fontSize: 14,
+      fontSize: 13,
       fontFamily: "Inter_400Regular",
       color: colors.mutedForeground,
       textAlign: "center",
-      lineHeight: 21,
+      lineHeight: 19,
     },
     generateMoreBtn: {
       flexDirection: "row",
@@ -1378,7 +1378,7 @@ export default function FindDinnerScreen() {
         {!showingConfirmation && !isPending && recipes.length === 0 && !errorMsg && (
           <View style={styles.emptyState}>
             <View style={styles.emptyIcon}>
-              <Feather name="sun" size={28} color={colors.primary} />
+              <Feather name="sun" size={22} color={colors.primary} />
             </View>
             <Text style={styles.emptyTitle}>Let's figure out dinner together</Text>
             <Text style={styles.emptySubtext}>
