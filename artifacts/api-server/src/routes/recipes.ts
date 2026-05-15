@@ -140,7 +140,7 @@ router.post("/ingredients/detect", async (req, res) => {
 
     const response = await openai.chat.completions.create({
       model: "gpt-5-mini",
-      max_completion_tokens: 8192,
+      max_completion_tokens: 2000,
       messages: [
         {
           role: "system",
