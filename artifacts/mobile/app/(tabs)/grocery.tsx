@@ -24,7 +24,9 @@ export default function GroceryScreen() {
     headerTitle: {
       fontSize: 30,
       fontFamily: "Inter_700Bold",
-      color: colors.foreground,
+      color: colors.primary,
+      textAlign: "center",
+      letterSpacing: -0.5,
     },
   });
 
