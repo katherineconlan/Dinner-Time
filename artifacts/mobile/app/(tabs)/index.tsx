@@ -648,10 +648,10 @@ export default function FindDinnerScreen() {
     },
     optionalCardLabel: {
       fontSize: 13,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.mutedForeground,
+      fontFamily: "Inter_700Bold",
+      color: colors.foreground,
       textTransform: "uppercase",
-      letterSpacing: 0.6,
+      letterSpacing: 0.7,
     },
     optionalCardHelperText: {
       fontSize: 12,
