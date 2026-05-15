@@ -146,26 +146,26 @@ router.post("/ingredients/detect", async (req, res) => {
           role: "system",
           content:
             "You are a helpful assistant that identifies food ingredients from photos of fridges, pantries, or countertops. " +
-            "Return ONLY a JSON object with an 'ingredients' array of strings. " +
+            "Your response MUST be valid JSON and nothing else — no markdown, no explanation. " +
+            'Format: {"ingredients": ["item1", "item2", ...]} ' +
             "List each distinct ingredient as a simple name (e.g. 'chicken breast', 'broccoli', 'cheddar cheese'). " +
             "Only include actual food items that can be used in cooking. Aim for 5-20 ingredients. " +
-            "If the image is not a food photo, return an empty array.",
+            'If the image is not a food photo, return: {"ingredients": []}',
         },
         {
           role: "user",
           content: [
             {
-              type: "text",
-              text: "What food ingredients can you see in this photo? List them all.",
-            },
-            {
               type: "image_url",
               image_url: { url: image, detail: "low" },
+            },
+            {
+              type: "text",
+              text: 'What food ingredients can you see in this photo? Respond with only a JSON object: {"ingredients": [...]}',
             },
           ],
         },
       ],
-      response_format: { type: "json_object" },
     });
 
     const content = response.choices[0]?.message?.content;
@@ -175,13 +175,38 @@ router.post("/ingredients/detect", async (req, res) => {
       return;
     }
 
-    const parsed = JSON.parse(content) as { ingredients: string[] };
-    const ingredients = parsed.ingredients ?? [];
+    req.log.info({ rawContent: content.slice(0, 200) }, "Ingredient detect: raw AI response");
+
+    let ingredients: string[] = [];
+    try {
+      // Extract JSON from the response — model may wrap it in markdown fences
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      const jsonStr = jsonMatch ? jsonMatch[0] : content;
+      const parsed = JSON.parse(jsonStr) as { ingredients?: string[] };
+      ingredients = parsed.ingredients ?? [];
+    } catch (parseErr) {
+      req.log.error({ parseErr, content }, "Ingredient detect: failed to parse AI JSON response");
+      res.status(500).json({ error: "Couldn't parse the AI response. Please try again." });
+      return;
+    }
+
     req.log.info({ count: ingredients.length }, "Ingredient detect: success");
     res.json({ ingredients });
-  } catch (err) {
-    req.log.error({ err }, "Error detecting ingredients");
-    res.status(500).json({ error: "Something went wrong analyzing the photo. Please try again." });
+  } catch (err: unknown) {
+    const status = (err as { status?: number })?.status;
+    const message = (err as { message?: string })?.message;
+    const errBody = (err as { error?: unknown })?.error;
+    req.log.error(
+      { status, message, errBody, err },
+      "Error detecting ingredients — AI API call failed"
+    );
+    const clientMsg =
+      status === 400
+        ? "The image could not be processed by the AI. Try a smaller or clearer photo."
+        : status === 429
+          ? "Too many requests. Please wait a moment and try again."
+          : "Something went wrong calling the AI. Please try again.";
+    res.status(500).json({ error: clientMsg });
   }
 });
 

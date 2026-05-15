@@ -134,10 +134,18 @@ export default function HomeScreen() {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       },
       onError: (err: unknown) => {
-        console.error("[Scan] Ingredient detection failed:", err);
-        setScanError(
-          "We couldn't identify ingredients from that photo. Make sure the food is visible and well-lit, then try again."
-        );
+        const status = (err as { status?: number })?.status;
+        const apiMsg = (err as { payload?: { error?: string } })?.payload?.error
+          ?? (err as { message?: string })?.message
+          ?? "Unknown error";
+        console.error("[Scan] Ingredient detection failed — HTTP status:", status, "message:", apiMsg, err);
+        if (status === 429) {
+          setScanError("Too many requests — please wait a moment and try again.");
+        } else if (status === 400) {
+          setScanError("The photo format wasn't accepted. Try a different photo.");
+        } else {
+          setScanError(`Couldn't connect to the scanner (${status ?? "network error"}). Please try again.`);
+        }
       },
     },
   });
