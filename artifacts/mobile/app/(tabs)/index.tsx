@@ -1133,7 +1133,7 @@ export default function FindDinnerScreen() {
                         style={({ pressed }) => [
                           styles.prefTag,
                           {
-                            backgroundColor: isActive ? colors.primary : colors.secondary,
+                            backgroundColor: isActive ? colors.primary : "#FFFDF9",
                             borderColor: isActive ? colors.primary : colors.border,
                             opacity: pressed ? 0.85 : 1,
                           },
@@ -1171,7 +1171,7 @@ export default function FindDinnerScreen() {
                             {
                               paddingHorizontal: 12,
                               paddingVertical: 8,
-                              backgroundColor: isActive ? colors.primary : colors.card,
+                              backgroundColor: isActive ? colors.primary : "#FFFDF9",
                               borderColor: isActive ? colors.primary : colors.border,
                               opacity: pressed ? 0.85 : 1,
                             },
