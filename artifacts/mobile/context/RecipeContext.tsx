@@ -20,6 +20,7 @@ export interface Recipe {
   title: string;
   why_it_matches: string;
   cook_time: string;
+  effort_level?: "super_easy" | "easy" | "medium" | "full";
   ingredients_user_has: string[];
   missing_ingredients: string[];
   grocery_categories: GroceryCategories;

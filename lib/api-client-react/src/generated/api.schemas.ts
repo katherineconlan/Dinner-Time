@@ -50,6 +50,19 @@ export interface GenerateRecipesRequest {
   effort_level?: GenerateRecipesRequestEffortLevel;
 }
 
+/**
+ * Effort level inherited from the user's request
+ */
+export type RecipeEffortLevel = typeof RecipeEffortLevel[keyof typeof RecipeEffortLevel];
+
+
+export const RecipeEffortLevel = {
+  super_easy: 'super_easy',
+  easy: 'easy',
+  medium: 'medium',
+  full: 'full',
+} as const;
+
 export interface GroceryCategories {
   produce?: string[];
   protein?: string[];
@@ -63,6 +76,8 @@ export interface Recipe {
   title: string;
   why_it_matches: string;
   cook_time: string;
+  /** Effort level inherited from the user's request */
+  effort_level?: RecipeEffortLevel;
   ingredients_user_has: string[];
   missing_ingredients: string[];
   grocery_categories: GroceryCategories;

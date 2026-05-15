@@ -36,6 +36,7 @@ export const GenerateRecipesResponse = zod.object({
   "title": zod.string(),
   "why_it_matches": zod.string(),
   "cook_time": zod.string(),
+  "effort_level": zod.enum(['super_easy', 'easy', 'medium', 'full']).optional().describe('Effort level inherited from the user\'s request'),
   "ingredients_user_has": zod.array(zod.string()),
   "missing_ingredients": zod.array(zod.string()),
   "grocery_categories": zod.object({

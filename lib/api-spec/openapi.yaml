@@ -147,6 +147,10 @@ components:
           type: string
         cook_time:
           type: string
+        effort_level:
+          type: string
+          enum: [super_easy, easy, medium, full]
+          description: Effort level inherited from the user's request
         ingredients_user_has:
           type: array
           items:

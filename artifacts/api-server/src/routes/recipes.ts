@@ -105,6 +105,9 @@ Be encouraging, warm, and practical. These are busy moms who need dinner on the 
     }
 
     const parsed = JSON.parse(content) as { recipes: unknown[] };
+    if (effort_level && Array.isArray(parsed.recipes)) {
+      parsed.recipes = parsed.recipes.map((r) => ({ ...(r as object), effort_level }));
+    }
     res.json(parsed);
   } catch (err) {
     req.log.error({ err }, "Error generating recipes");
