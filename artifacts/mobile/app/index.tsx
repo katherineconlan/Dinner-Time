@@ -50,35 +50,35 @@ export default function HomeScreen() {
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
-  const [scanMsg, setScanMsg] = React.useState<string | null>(null);
+  const [scanError, setScanError] = React.useState<string | null>(null);
+
+  // Pantry confirmation state
+  const [detectedIngredients, setDetectedIngredients] = React.useState<string[]>([]);
+  const [editingChipIdx, setEditingChipIdx] = React.useState<number | null>(null);
+  const [newIngredientText, setNewIngredientText] = React.useState("");
 
   const { mutate: detectMutate, isPending: isScanning } = useDetectIngredients({
     mutation: {
       onSuccess: (data) => {
         const found = (data as { ingredients: string[] }).ingredients ?? [];
+        setScanError(null);
         if (found.length === 0) {
-          setScanMsg("No ingredients found — try a clearer photo.");
+          setScanError("No ingredients detected — try a clearer or closer photo.");
           return;
         }
-        const detected = found.join(", ");
-        setIngredients(
-          ingredients.trim() ? `${ingredients.trim()}, ${detected}` : detected
-        );
-        setScanMsg(
-          `Found ${found.length} ingredient${found.length !== 1 ? "s" : ""} — feel free to edit the list!`
-        );
+        setDetectedIngredients(found);
         if (Platform.OS !== "web")
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       },
       onError: () => {
-        setScanMsg("Couldn't read the photo. Please try again.");
+        setScanError("Couldn't read the photo. Please try again.");
       },
     },
   });
 
   const handleScanPantry = async () => {
     if (Platform.OS !== "web") Haptics.selectionAsync();
-    setScanMsg(null);
+    setScanError(null);
 
     const pickFrom = async (source: "camera" | "library") => {
       if (source === "camera") {
@@ -91,8 +91,7 @@ export default function HomeScreen() {
           return;
         }
       } else {
-        const { status } =
-          await ImagePicker.requestMediaLibraryPermissionsAsync();
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (status !== "granted") {
           Alert.alert(
             "Photo access needed",
@@ -114,13 +113,12 @@ export default function HomeScreen() {
       if (result.canceled || !result.assets?.[0]) return;
       const asset = result.assets[0];
       if (!asset.base64) {
-        setScanMsg("Could not read image data. Please try again.");
+        setScanError("Could not read image data. Please try again.");
         return;
       }
 
       const mimeType = asset.mimeType ?? "image/jpeg";
-      const dataUrl = `data:${mimeType};base64,${asset.base64}`;
-      detectMutate({ data: { image: dataUrl } });
+      detectMutate({ data: { image: `data:${mimeType};base64,${asset.base64}` } });
     };
 
     if (Platform.OS === "ios") {
@@ -145,6 +143,27 @@ export default function HomeScreen() {
         ]
       );
     }
+  };
+
+  const handleRemoveChip = (idx: number) => {
+    if (Platform.OS !== "web") Haptics.selectionAsync();
+    setDetectedIngredients((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleEditChip = (idx: number, value: string) => {
+    setDetectedIngredients((prev) => {
+      const next = [...prev];
+      next[idx] = value;
+      return next;
+    });
+  };
+
+  const handleAddFromInput = () => {
+    const trimmed = newIngredientText.trim();
+    if (!trimmed) return;
+    if (Platform.OS !== "web") Haptics.selectionAsync();
+    setDetectedIngredients((prev) => [...prev, trimmed]);
+    setNewIngredientText("");
   };
 
   const { mutate, isPending } = useGenerateRecipes({
@@ -175,10 +194,27 @@ export default function HomeScreen() {
     if (mode === "ingredients") {
       mutate({ data: { mode: "ingredients", ingredients: ingredients.trim() } });
     } else {
-      mutate({
-        data: { mode: "preferences", preferences: selectedPreferences },
-      });
+      mutate({ data: { mode: "preferences", preferences: selectedPreferences } });
     }
+  };
+
+  const handleGenerateFromScan = () => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    setErrorMsg(null);
+    fadeAnim.setValue(0);
+
+    const scannedList = detectedIngredients.filter((s) => s.trim()).join(", ");
+    const combined = ingredients.trim()
+      ? `${ingredients.trim()}, ${scannedList}`
+      : scannedList;
+
+    setIngredients(combined);
+    setDetectedIngredients([]);
+    setNewIngredientText("");
+
+    mutate({ data: { mode: "ingredients", ingredients: combined } });
   };
 
   const canGenerate =
@@ -268,6 +304,173 @@ export default function HomeScreen() {
       fontFamily: "Inter_400Regular",
       color: colors.mutedForeground,
       marginTop: 8,
+    },
+    scanBtn: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginTop: 12,
+      paddingVertical: 10,
+      paddingHorizontal: 14,
+      borderRadius: 12,
+      borderWidth: 1.5,
+      borderColor: colors.primary,
+      backgroundColor: colors.secondary,
+      alignSelf: "flex-start",
+    },
+    scanBtnText: {
+      fontSize: 13,
+      fontFamily: "Inter_600SemiBold",
+      color: colors.primary,
+    },
+    scanErrorRow: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 8,
+      marginTop: 10,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      borderRadius: 12,
+      backgroundColor: "#FEF2F2",
+      borderWidth: 1,
+      borderColor: "#FCA5A5",
+    },
+    scanErrorText: {
+      fontSize: 13,
+      fontFamily: "Inter_400Regular",
+      color: "#B91C1C",
+      flex: 1,
+      lineHeight: 18,
+    },
+    // Pantry confirmation panel
+    confirmPanel: {
+      backgroundColor: colors.card,
+      borderRadius: 20,
+      padding: 20,
+      marginBottom: 16,
+      borderWidth: 1.5,
+      borderColor: colors.success,
+    },
+    confirmHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 14,
+    },
+    confirmTitle: {
+      fontSize: 15,
+      fontFamily: "Inter_700Bold",
+      color: colors.foreground,
+    },
+    confirmSubtitle: {
+      fontSize: 12,
+      fontFamily: "Inter_400Regular",
+      color: colors.mutedForeground,
+      marginTop: 2,
+      marginLeft: 24,
+      marginBottom: 12,
+    },
+    chipGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+      marginBottom: 16,
+    },
+    chip: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 50,
+      backgroundColor: colors.secondary,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    chipText: {
+      fontSize: 13,
+      fontFamily: "Inter_500Medium",
+      color: colors.foreground,
+    },
+    chipRemove: {
+      width: 16,
+      height: 16,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    chipEditWrapper: {
+      flexDirection: "row",
+      alignItems: "center",
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 50,
+      borderWidth: 1.5,
+      borderColor: colors.primary,
+      backgroundColor: colors.secondary,
+    },
+    chipEditInput: {
+      fontSize: 13,
+      fontFamily: "Inter_500Medium",
+      color: colors.foreground,
+      minWidth: 80,
+      padding: 0,
+    },
+    addRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 16,
+    },
+    addInput: {
+      flex: 1,
+      backgroundColor: colors.background,
+      borderRadius: 12,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      paddingHorizontal: 12,
+      paddingVertical: 9,
+      fontSize: 14,
+      fontFamily: "Inter_400Regular",
+      color: colors.foreground,
+    },
+    addBtn: {
+      width: 38,
+      height: 38,
+      borderRadius: 12,
+      backgroundColor: colors.primary,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    confirmDivider: {
+      height: 1,
+      backgroundColor: colors.border,
+      marginBottom: 16,
+    },
+    confirmGenerateBtn: {
+      borderRadius: 14,
+      overflow: "hidden",
+      marginBottom: 10,
+    },
+    confirmGenerateBtnInner: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 15,
+      gap: 8,
+    },
+    confirmGenerateBtnText: {
+      fontSize: 15,
+      fontFamily: "Inter_700Bold",
+      color: "#FFFFFF",
+    },
+    dismissBtn: {
+      alignItems: "center",
+      paddingVertical: 6,
+    },
+    dismissText: {
+      fontSize: 13,
+      fontFamily: "Inter_500Medium",
+      color: colors.mutedForeground,
     },
     prefGrid: {
       flexDirection: "row",
@@ -396,62 +599,6 @@ export default function HomeScreen() {
       fontFamily: "Inter_600SemiBold",
       color: colors.primary,
     },
-    scanBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      marginTop: 12,
-      paddingVertical: 10,
-      paddingHorizontal: 14,
-      borderRadius: 12,
-      borderWidth: 1.5,
-      borderColor: colors.primary,
-      backgroundColor: colors.secondary,
-      alignSelf: "flex-start",
-    },
-    scanBtnText: {
-      fontSize: 13,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.primary,
-    },
-    scanSuccessRow: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      gap: 8,
-      marginTop: 10,
-      paddingVertical: 10,
-      paddingHorizontal: 12,
-      borderRadius: 12,
-      backgroundColor: colors.successLight,
-      borderWidth: 1,
-      borderColor: colors.success,
-    },
-    scanSuccessText: {
-      fontSize: 13,
-      fontFamily: "Inter_400Regular",
-      color: colors.success,
-      flex: 1,
-      lineHeight: 18,
-    },
-    scanErrorRow: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      gap: 8,
-      marginTop: 10,
-      paddingVertical: 10,
-      paddingHorizontal: 12,
-      borderRadius: 12,
-      backgroundColor: "#FEF2F2",
-      borderWidth: 1,
-      borderColor: "#FCA5A5",
-    },
-    scanErrorText: {
-      fontSize: 13,
-      fontFamily: "Inter_400Regular",
-      color: "#B91C1C",
-      flex: 1,
-      lineHeight: 18,
-    },
   });
 
   return (
@@ -547,7 +694,7 @@ export default function HomeScreen() {
                 returnKeyType="done"
               />
               <Text style={styles.inputHint}>
-                List anything in your fridge or pantry — AI will work its magic
+                Type what you have — or scan a photo of your fridge below
               </Text>
 
               <Pressable
@@ -564,28 +711,10 @@ export default function HomeScreen() {
                 </Text>
               </Pressable>
 
-              {scanMsg ? (
-                <View
-                  style={
-                    scanMsg.startsWith("Found")
-                      ? styles.scanSuccessRow
-                      : styles.scanErrorRow
-                  }
-                >
-                  <Feather
-                    name={scanMsg.startsWith("Found") ? "check-circle" : "alert-circle"}
-                    size={14}
-                    color={scanMsg.startsWith("Found") ? colors.success : "#B91C1C"}
-                  />
-                  <Text
-                    style={
-                      scanMsg.startsWith("Found")
-                        ? styles.scanSuccessText
-                        : styles.scanErrorText
-                    }
-                  >
-                    {scanMsg}
-                  </Text>
+              {scanError ? (
+                <View style={styles.scanErrorRow}>
+                  <Feather name="alert-circle" size={14} color="#B91C1C" />
+                  <Text style={styles.scanErrorText}>{scanError}</Text>
                 </View>
               ) : null}
             </>
@@ -638,26 +767,132 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {/* Generate Button */}
-        <Pressable
-          style={({ pressed }) => [
-            styles.generateBtn,
-            (!canGenerate || isPending) && styles.generateBtnDisabled,
-            { opacity: pressed && canGenerate ? 0.9 : 1 },
-          ]}
-          onPress={handleGenerate}
-          disabled={!canGenerate || isPending}
-        >
-          <LinearGradient
-            colors={["#E07845", "#C85C2A"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.generateBtnInner}
+        {/* Pantry Confirmation Panel */}
+        {detectedIngredients.length > 0 && (
+          <View style={styles.confirmPanel}>
+            <View style={styles.confirmHeader}>
+              <Feather name="check-circle" size={16} color={colors.success} />
+              <Text style={styles.confirmTitle}>We found these ingredients</Text>
+            </View>
+            <Text style={styles.confirmSubtitle}>
+              Tap a chip to edit · tap × to remove · add anything we missed
+            </Text>
+
+            {/* Chips */}
+            <View style={styles.chipGrid}>
+              {detectedIngredients.map((item, idx) =>
+                editingChipIdx === idx ? (
+                  <View key={idx} style={styles.chipEditWrapper}>
+                    <TextInput
+                      autoFocus
+                      value={item}
+                      onChangeText={(t) => handleEditChip(idx, t)}
+                      onBlur={() => {
+                        if (!item.trim()) handleRemoveChip(idx);
+                        setEditingChipIdx(null);
+                      }}
+                      onSubmitEditing={() => setEditingChipIdx(null)}
+                      style={styles.chipEditInput}
+                      returnKeyType="done"
+                    />
+                  </View>
+                ) : (
+                  <Pressable
+                    key={idx}
+                    style={styles.chip}
+                    onPress={() => setEditingChipIdx(idx)}
+                  >
+                    <Text style={styles.chipText}>{item}</Text>
+                    <Pressable
+                      style={styles.chipRemove}
+                      onPress={() => handleRemoveChip(idx)}
+                      hitSlop={8}
+                    >
+                      <Feather name="x" size={12} color={colors.mutedForeground} />
+                    </Pressable>
+                  </Pressable>
+                )
+              )}
+            </View>
+
+            {/* Add more input */}
+            <View style={styles.addRow}>
+              <TextInput
+                style={styles.addInput}
+                placeholder="Add a missing ingredient…"
+                placeholderTextColor={colors.mutedForeground}
+                value={newIngredientText}
+                onChangeText={setNewIngredientText}
+                onSubmitEditing={handleAddFromInput}
+                returnKeyType="done"
+              />
+              <Pressable style={styles.addBtn} onPress={handleAddFromInput}>
+                <Feather name="plus" size={16} color="#FFFFFF" />
+              </Pressable>
+            </View>
+
+            <View style={styles.confirmDivider} />
+
+            {/* Generate from scanned list */}
+            <Pressable
+              style={[
+                styles.confirmGenerateBtn,
+                { opacity: isPending ? 0.7 : 1 },
+              ]}
+              onPress={isPending ? undefined : handleGenerateFromScan}
+              disabled={isPending || detectedIngredients.length === 0}
+            >
+              <LinearGradient
+                colors={["#E07845", "#C85C2A"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.confirmGenerateBtnInner}
+              >
+                {isPending ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Feather name="send" size={16} color="#FFFFFF" />
+                )}
+                <Text style={styles.confirmGenerateBtnText}>
+                  {isPending ? "Finding ideas…" : "Generate Meal Ideas"}
+                </Text>
+              </LinearGradient>
+            </Pressable>
+
+            <Pressable
+              style={styles.dismissBtn}
+              onPress={() => {
+                setDetectedIngredients([]);
+                setNewIngredientText("");
+              }}
+            >
+              <Text style={styles.dismissText}>Dismiss</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {/* Generate Button (manual mode) */}
+        {detectedIngredients.length === 0 && (
+          <Pressable
+            style={({ pressed }) => [
+              styles.generateBtn,
+              (!canGenerate || isPending) && styles.generateBtnDisabled,
+              { opacity: pressed && canGenerate ? 0.9 : 1 },
+            ]}
+            onPress={handleGenerate}
+            disabled={!canGenerate || isPending}
           >
-            <Feather name="send" size={18} color="#FFFFFF" />
-            <Text style={styles.generateBtnText}>Find Dinner Ideas</Text>
-          </LinearGradient>
-        </Pressable>
+            <LinearGradient
+              colors={["#E07845", "#C85C2A"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.generateBtnInner}
+            >
+              <Feather name="send" size={18} color="#FFFFFF" />
+              <Text style={styles.generateBtnText}>Find Dinner Ideas</Text>
+            </LinearGradient>
+          </Pressable>
+        )}
 
         {/* Error State */}
         {errorMsg && (
