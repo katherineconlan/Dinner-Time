@@ -95,7 +95,7 @@ export default function HomeScreen() {
   const [useFirst, setUseFirst] = React.useState("");
   const [prioritize, setPrioritize] = React.useState("");
 
-  const PRIORITIZE_CHIPS = ["chicken", "ground beef", "salmon", "pasta", "potatoes", "rice", "zucchini", "spinach"];
+  const PRIORITIZE_CHIPS = ["chicken", "ground beef", "salmon", "pasta", "potatoes", "rice", "beans", "bacon"];
 
   const togglePrioritizeChip = (chip: string) => {
     setPrioritize((prev) => {
