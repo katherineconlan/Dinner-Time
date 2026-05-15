@@ -724,7 +724,7 @@ export default function FindDinnerScreen() {
       paddingVertical: 10,
       fontSize: 13,
       fontFamily: "Inter_400Regular",
-      color: "#5C3D2E",
+      color: colors.foreground,
     },
     optionalHelperText: {
       fontSize: 11,
@@ -1403,7 +1403,7 @@ export default function FindDinnerScreen() {
                 <TextInput
                   style={styles.optionalInput}
                   placeholder="onions, mushrooms, spicy food, visible vegetables"
-                  placeholderTextColor={colors.mutedForeground}
+                  placeholderTextColor="#C4A898"
                   value={avoid}
                   onChangeText={setAvoid}
                   returnKeyType="done"
@@ -1417,7 +1417,7 @@ export default function FindDinnerScreen() {
                 <TextInput
                   style={styles.optionalInput}
                   placeholder="spinach and bananas, or that leftover rotisserie chicken"
-                  placeholderTextColor={colors.mutedForeground}
+                  placeholderTextColor="#C4A898"
                   value={useFirst}
                   onChangeText={setUseFirst}
                   returnKeyType="done"
@@ -1432,7 +1432,7 @@ export default function FindDinnerScreen() {
                 <TextInput
                   style={styles.optionalInput}
                   placeholder="chicken and salmon, or whatever you want to cook with this week"
-                  placeholderTextColor={colors.mutedForeground}
+                  placeholderTextColor="#C4A898"
                   value={prioritize}
                   onChangeText={setPrioritize}
                   returnKeyType="done"
