@@ -678,9 +678,9 @@ export default function FindDinnerScreen() {
     },
     optionalFieldLabel: {
       fontSize: 13,
-      fontFamily: "Inter_500Medium",
+      fontFamily: "Inter_600SemiBold",
       color: colors.foreground,
-      marginBottom: 10,
+      marginBottom: 6,
     },
     optionalInput: {
       backgroundColor: colors.background,
@@ -697,8 +697,9 @@ export default function FindDinnerScreen() {
       fontSize: 11,
       fontFamily: "Inter_400Regular",
       color: colors.mutedForeground,
-      marginTop: 4,
-      marginBottom: 10,
+      opacity: 0.75,
+      marginTop: 3,
+      marginBottom: 8,
       lineHeight: 16,
     },
     suggestionsToggle: {
@@ -1278,7 +1279,7 @@ export default function FindDinnerScreen() {
             {optionalExpanded && (
               <View style={styles.optionalExpandedContent}>
                 <Text style={styles.optionalFieldLabel}>
-                  <Feather name="slash" size={12} color={colors.mutedForeground} />
+                  <Feather name="slash" size={12} color={colors.foreground} />
                   {"  "}Anything to avoid?
                 </Text>
                 <TextInput
@@ -1291,8 +1292,8 @@ export default function FindDinnerScreen() {
                   onSubmitEditing={() => Keyboard.dismiss()}
                 />
 
-                <Text style={[styles.optionalFieldLabel, { marginTop: 22 }]}>
-                  <Feather name="clock" size={12} color={colors.mutedForeground} />
+                <Text style={[styles.optionalFieldLabel, { marginTop: 28 }]}>
+                  <Feather name="clock" size={12} color={colors.foreground} />
                   {"  "}What should we use before it goes bad?
                 </Text>
                 <TextInput
@@ -1305,11 +1306,11 @@ export default function FindDinnerScreen() {
                   onSubmitEditing={() => Keyboard.dismiss()}
                 />
 
-                <Text style={[styles.optionalFieldLabel, { marginTop: 22, marginBottom: 3 }]}>
-                  <Feather name="star" size={12} color={colors.mutedForeground} />
+                <Text style={[styles.optionalFieldLabel, { marginTop: 28, marginBottom: 3 }]}>
+                  <Feather name="star" size={12} color={colors.foreground} />
                   {"  "}Ingredients to prioritize:
                 </Text>
-                <Text style={styles.optionalHelperText}>Anything you specifically want to cook with this week.</Text>
+                <Text style={styles.optionalHelperText}>Ingredients you want to feature this week.</Text>
                 <TextInput
                   style={styles.optionalInput}
                   placeholder="chicken and salmon, or whatever you want to cook with this week"
