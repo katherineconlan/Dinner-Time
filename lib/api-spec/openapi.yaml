@@ -114,6 +114,12 @@ components:
           items:
             type: string
           description: List of preference tags selected by the user
+        avoid:
+          type: string
+          description: Ingredients or characteristics to avoid (e.g. onions, spicy food)
+        use_first:
+          type: string
+          description: Ingredients to prioritize using before they go bad
       required:
         - mode
     GenerateRecipesResponse:

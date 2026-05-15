@@ -24,7 +24,9 @@ export const HealthCheckResponse = zod.object({
 export const GenerateRecipesBody = zod.object({
   "mode": zod.enum(['ingredients', 'preferences']).describe('Whether generating from ingredients or preferences'),
   "ingredients": zod.string().optional().describe('Comma-separated list of ingredients the user has'),
-  "preferences": zod.array(zod.string()).optional().describe('List of preference tags selected by the user')
+  "preferences": zod.array(zod.string()).optional().describe('List of preference tags selected by the user'),
+  "avoid": zod.string().optional().describe('Ingredients or characteristics to avoid (e.g. onions, spicy food)'),
+  "use_first": zod.string().optional().describe('Ingredients to prioritize using before they go bad')
 })
 
 export const GenerateRecipesResponse = zod.object({

@@ -5,10 +5,12 @@ const router = Router();
 
 router.post("/recipes/generate", async (req, res) => {
   try {
-    const { mode, ingredients, preferences } = req.body as {
+    const { mode, ingredients, preferences, avoid, use_first } = req.body as {
       mode: "ingredients" | "preferences";
       ingredients?: string;
       preferences?: string[];
+      avoid?: string;
+      use_first?: string;
     };
 
     if (mode !== "ingredients" && mode !== "preferences") {
@@ -23,6 +25,14 @@ router.post("/recipes/generate", async (req, res) => {
       userContext = `The user wants meals that are: ${preferences.join(", ")}`;
     } else {
       userContext = "The user wants some general dinner ideas.";
+    }
+
+    if (use_first && use_first.trim()) {
+      userContext += `\n\nIMPORTANT: Prioritize recipes that use these ingredients before they go bad: ${use_first.trim()}. Try to feature them prominently in at least 1–2 of the 3 suggestions.`;
+    }
+
+    if (avoid && avoid.trim()) {
+      userContext += `\n\nIMPORTANT: Do NOT suggest any recipes that contain or prominently feature: ${avoid.trim()}. Strictly avoid these in all 3 suggestions.`;
     }
 
     const systemPrompt = `You are a warm, friendly meal planning assistant helping busy moms decide what to cook for dinner tonight. 

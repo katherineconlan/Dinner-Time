@@ -27,6 +27,10 @@ export interface GenerateRecipesRequest {
   ingredients?: string;
   /** List of preference tags selected by the user */
   preferences?: string[];
+  /** Ingredients or characteristics to avoid (e.g. onions, spicy food) */
+  avoid?: string;
+  /** Ingredients to prioritize using before they go bad */
+  use_first?: string;
 }
 
 export interface GroceryCategories {

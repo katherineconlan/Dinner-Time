@@ -90,6 +90,10 @@ export default function HomeScreen() {
     outputRange: ["0deg", "180deg"],
   });
 
+  // Optional refinement fields
+  const [avoid, setAvoid] = React.useState("");
+  const [useFirst, setUseFirst] = React.useState("");
+
   // Pantry confirmation state
   const [detectedIngredients, setDetectedIngredients] = React.useState<string[]>([]);
   const [editingChipIdx, setEditingChipIdx] = React.useState<number | null>(null);
@@ -229,10 +233,13 @@ export default function HomeScreen() {
     setErrorMsg(null);
     fadeAnim.setValue(0);
 
+    const avoidTrimmed = avoid.trim() || undefined;
+    const useFirstTrimmed = useFirst.trim() || undefined;
+
     if (mode === "ingredients") {
-      mutate({ data: { mode: "ingredients", ingredients: ingredients.trim() } });
+      mutate({ data: { mode: "ingredients", ingredients: ingredients.trim(), avoid: avoidTrimmed, use_first: useFirstTrimmed } });
     } else {
-      mutate({ data: { mode: "preferences", preferences: selectedPreferences } });
+      mutate({ data: { mode: "preferences", preferences: selectedPreferences, avoid: avoidTrimmed, use_first: useFirstTrimmed } });
     }
   };
 
@@ -252,7 +259,9 @@ export default function HomeScreen() {
     setDetectedIngredients([]);
     setNewIngredientText("");
 
-    mutate({ data: { mode: "ingredients", ingredients: combined } });
+    const avoidTrimmed = avoid.trim() || undefined;
+    const useFirstTrimmed = useFirst.trim() || undefined;
+    mutate({ data: { mode: "ingredients", ingredients: combined, avoid: avoidTrimmed, use_first: useFirstTrimmed } });
   };
 
   const canGenerate =
@@ -556,6 +565,39 @@ export default function HomeScreen() {
     },
     morePrefTagText: {
       fontSize: 13,
+    },
+    optionalCard: {
+      backgroundColor: colors.card,
+      borderRadius: 20,
+      padding: 20,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    optionalCardLabel: {
+      fontSize: 13,
+      fontFamily: "Inter_600SemiBold",
+      color: colors.mutedForeground,
+      textTransform: "uppercase",
+      letterSpacing: 0.6,
+      marginBottom: 14,
+    },
+    optionalFieldLabel: {
+      fontSize: 13,
+      fontFamily: "Inter_500Medium",
+      color: colors.foreground,
+      marginBottom: 8,
+    },
+    optionalInput: {
+      backgroundColor: colors.background,
+      borderRadius: 12,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      fontSize: 14,
+      fontFamily: "Inter_400Regular",
+      color: colors.foreground,
     },
     generateBtn: {
       borderRadius: 16,
@@ -883,6 +925,37 @@ export default function HomeScreen() {
               )}
             </>
           )}
+        </View>
+
+        {/* Optional refinement fields */}
+        <View style={styles.optionalCard}>
+          <Text style={styles.optionalCardLabel}>Anything else to know?</Text>
+
+          <Text style={styles.optionalFieldLabel}>
+            <Feather name="slash" size={12} color={colors.mutedForeground} />
+            {"  "}Anything to avoid?
+          </Text>
+          <TextInput
+            style={styles.optionalInput}
+            placeholder="onions, mushrooms, spicy food, visible vegetables"
+            placeholderTextColor={colors.mutedForeground}
+            value={avoid}
+            onChangeText={setAvoid}
+            returnKeyType="next"
+          />
+
+          <Text style={[styles.optionalFieldLabel, { marginTop: 14 }]}>
+            <Feather name="clock" size={12} color={colors.mutedForeground} />
+            {"  "}What should we use before it goes bad?
+          </Text>
+          <TextInput
+            style={styles.optionalInput}
+            placeholder="spinach, bananas, rotisserie chicken, half a bell pepper"
+            placeholderTextColor={colors.mutedForeground}
+            value={useFirst}
+            onChangeText={setUseFirst}
+            returnKeyType="done"
+          />
         </View>
 
         {/* Pantry Confirmation Panel */}
