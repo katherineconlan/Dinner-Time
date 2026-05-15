@@ -90,6 +90,31 @@ export default function FindDinnerScreen() {
   // Landing screen — shown on first open, hidden once user picks a mode
   const [showLanding, setShowLanding] = React.useState(true);
 
+  // "Ingredients to prioritize" suggestions expand/collapse
+  const [showSuggestions, setShowSuggestions] = React.useState(false);
+  const suggestionChevronAnim = useRef(new Animated.Value(0)).current;
+
+  const handleToggleSuggestions = () => {
+    if (Platform.OS !== "web") Haptics.selectionAsync();
+    LayoutAnimation.configureNext({
+      duration: 220,
+      create: { type: "easeInEaseOut", property: "opacity" },
+      update: { type: "easeInEaseOut" },
+      delete: { type: "easeInEaseOut", property: "opacity" },
+    });
+    Animated.timing(suggestionChevronAnim, {
+      toValue: showSuggestions ? 0 : 1,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
+    setShowSuggestions((v) => !v);
+  };
+
+  const suggestionChevronRotate = suggestionChevronAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "180deg"],
+  });
+
   const handleToggleMore = () => {
     if (Platform.OS !== "web") Haptics.selectionAsync();
     LayoutAnimation.configureNext({
@@ -589,7 +614,20 @@ export default function FindDinnerScreen() {
       marginBottom: 8,
       marginTop: -4,
     },
-    prioritizeChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
+    suggestionsToggle: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      alignSelf: "flex-start",
+      marginTop: 10,
+      paddingVertical: 4,
+    },
+    suggestionsToggleText: {
+      fontSize: 13,
+      fontFamily: "Inter_500Medium",
+      color: colors.mutedForeground,
+    },
+    prioritizeChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
     prioritizeChip: {
       paddingHorizontal: 12,
       paddingVertical: 6,
@@ -1163,21 +1201,30 @@ export default function FindDinnerScreen() {
               onChangeText={setPrioritize}
               returnKeyType="done"
             />
-            <View style={styles.prioritizeChips}>
-              {PRIORITIZE_CHIPS.map((chip) => {
-                const parts = prioritize.split(",").map((s) => s.trim()).filter(Boolean);
-                const active = parts.includes(chip);
-                return (
-                  <Pressable
-                    key={chip}
-                    style={[styles.prioritizeChip, active && styles.prioritizeChipActive]}
-                    onPress={() => togglePrioritizeChip(chip)}
-                  >
-                    <Text style={[styles.prioritizeChipText, active && styles.prioritizeChipTextActive]}>{chip}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <Pressable style={styles.suggestionsToggle} onPress={handleToggleSuggestions}>
+              <Text style={styles.suggestionsToggleText}>Suggestions</Text>
+              <Animated.View style={{ transform: [{ rotate: suggestionChevronRotate }] }}>
+                <Feather name="chevron-down" size={14} color={colors.mutedForeground} />
+              </Animated.View>
+            </Pressable>
+
+            {showSuggestions && (
+              <View style={styles.prioritizeChips}>
+                {PRIORITIZE_CHIPS.map((chip) => {
+                  const parts = prioritize.split(",").map((s) => s.trim()).filter(Boolean);
+                  const active = parts.includes(chip);
+                  return (
+                    <Pressable
+                      key={chip}
+                      style={[styles.prioritizeChip, active && styles.prioritizeChipActive]}
+                      onPress={() => togglePrioritizeChip(chip)}
+                    >
+                      <Text style={[styles.prioritizeChipText, active && styles.prioritizeChipTextActive]}>{chip}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
           </View>
         )}
 
