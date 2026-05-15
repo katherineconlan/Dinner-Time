@@ -1,6 +1,45 @@
 import { Router } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
 
+type EffortLevel = "super_easy" | "easy" | "medium" | "full";
+
+function inferEffortLevel(recipe: Record<string, unknown>): EffortLevel {
+  let minutes = 0;
+  const cookTime = typeof recipe.cook_time === "string" ? recipe.cook_time : "";
+  const hourMatch = cookTime.match(/(\d+)\s*hour/i);
+  const minMatch = cookTime.match(/(\d+)\s*min/i);
+  if (hourMatch) minutes += parseInt(hourMatch[1], 10) * 60;
+  if (minMatch) minutes += parseInt(minMatch[1], 10);
+
+  const steps = Array.isArray(recipe.steps) ? recipe.steps.length : 0;
+  const has = Array.isArray(recipe.ingredients_user_has) ? recipe.ingredients_user_has.length : 0;
+  const missing = Array.isArray(recipe.missing_ingredients) ? recipe.missing_ingredients.length : 0;
+  const ingredients = has + missing;
+
+  let score = 0;
+
+  if (minutes <= 15) score += 0;
+  else if (minutes <= 30) score += 1;
+  else if (minutes <= 60) score += 2;
+  else score += 3;
+
+  if (steps <= 3) score += 0;
+  else if (steps <= 5) score += 1;
+  else if (steps <= 7) score += 2;
+  else score += 3;
+
+  if (ingredients <= 5) score += 0;
+  else if (ingredients <= 8) score += 1;
+  else if (ingredients <= 12) score += 2;
+  else score += 3;
+
+  const avg = score / 3;
+  if (avg < 0.67) return "super_easy";
+  if (avg < 1.33) return "easy";
+  if (avg < 2.0) return "medium";
+  return "full";
+}
+
 const router = Router();
 
 router.post("/recipes/generate", async (req, res) => {
@@ -105,8 +144,12 @@ Be encouraging, warm, and practical. These are busy moms who need dinner on the 
     }
 
     const parsed = JSON.parse(content) as { recipes: unknown[] };
-    if (effort_level && Array.isArray(parsed.recipes)) {
-      parsed.recipes = parsed.recipes.map((r) => ({ ...(r as object), effort_level }));
+    if (Array.isArray(parsed.recipes)) {
+      parsed.recipes = parsed.recipes.map((r) => {
+        const recipe = r as Record<string, unknown>;
+        const el = effort_level ?? inferEffortLevel(recipe);
+        return { ...recipe, effort_level: el };
+      });
     }
     res.json(parsed);
   } catch (err) {

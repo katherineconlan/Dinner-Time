@@ -437,6 +437,9 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
       const mealToSave: Recipe = derivedEffortLevel
         ? { ...recipe, effortLevel: derivedEffortLevel }
         : recipe;
+      console.log(
+        `[saveRecipe] title="${mealToSave.title}" effort_level="${mealToSave.effort_level ?? "none"}" effortLevel="${mealToSave.effortLevel ?? "none"}"`
+      );
       const updated = [mealToSave, ...prev];
       AsyncStorage.setItem(SAVED_MEALS_KEY, JSON.stringify(updated));
       return updated;
