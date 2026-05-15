@@ -594,7 +594,7 @@ export default function FindDinnerScreen() {
       fontSize: 13,
       fontFamily: "Inter_500Medium",
       color: colors.foreground,
-      marginBottom: 8,
+      marginBottom: 10,
     },
     optionalInput: {
       backgroundColor: colors.background,
@@ -608,24 +608,30 @@ export default function FindDinnerScreen() {
       color: colors.foreground,
     },
     optionalHelperText: {
-      fontSize: 12,
+      fontSize: 11,
       fontFamily: "Inter_400Regular",
       color: colors.mutedForeground,
-      marginBottom: 8,
-      marginTop: -4,
+      marginTop: 4,
+      marginBottom: 10,
+      lineHeight: 16,
     },
     suggestionsToggle: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 5,
+      gap: 6,
       alignSelf: "flex-start",
-      marginTop: 10,
-      paddingVertical: 4,
+      marginTop: 12,
+      paddingVertical: 6,
+      paddingHorizontal: 12,
+      backgroundColor: colors.secondary,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
     },
     suggestionsToggleText: {
       fontSize: 13,
-      fontFamily: "Inter_500Medium",
-      color: colors.mutedForeground,
+      fontFamily: "Inter_600SemiBold",
+      color: colors.foreground,
     },
     prioritizeChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
     prioritizeChip: {
@@ -1177,7 +1183,7 @@ export default function FindDinnerScreen() {
               returnKeyType="next"
             />
 
-            <Text style={[styles.optionalFieldLabel, { marginTop: 14 }]}>
+            <Text style={[styles.optionalFieldLabel, { marginTop: 22 }]}>
               <Feather name="clock" size={12} color={colors.mutedForeground} />
               {"  "}What should we use before it goes bad?
             </Text>
@@ -1190,7 +1196,7 @@ export default function FindDinnerScreen() {
               returnKeyType="next"
             />
 
-            <Text style={[styles.optionalFieldLabel, { marginTop: 14 }]}>
+            <Text style={[styles.optionalFieldLabel, { marginTop: 22 }]}>
               <Feather name="star" size={12} color={colors.mutedForeground} />
               {"  "}Ingredients to prioritize:
             </Text>
