@@ -337,11 +337,7 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
     });
     AsyncStorage.getItem(SAVED_MEALS_KEY).then((data) => {
       if (data) {
-        try {
-          const meals = JSON.parse(data) as Recipe[];
-          // Back-fill effort_level for meals saved before this field was added
-          setSavedMeals(meals.map((m) => ({ effort_level: "easy" as const, ...m })));
-        } catch { /* ignore */ }
+        try { setSavedMeals(JSON.parse(data) as Recipe[]); } catch { /* ignore */ }
       }
     });
     AsyncStorage.getItem(WEEKLY_PLAN_KEY).then((data) => {

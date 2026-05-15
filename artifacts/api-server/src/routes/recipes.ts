@@ -59,11 +59,6 @@ Each recipe MUST have these exact fields:
 - title: string (short, appealing name)
 - why_it_matches: string (1-2 warm, encouraging sentences about why this is a great choice for tonight)
 - cook_time: string (e.g., "25 minutes", "1 hour 30 minutes")
-- effort_level: one of exactly these string values based on the recipe's true complexity:
-    "super_easy" — under 15 minutes, 3–5 steps, minimal prep, barely any cleanup (e.g. quesadillas, wraps, scrambled eggs)
-    "easy"       — under 30 minutes, simple familiar techniques, limited chopping (e.g. pasta, stir-fry, sheet pan)
-    "medium"     — 30–60 minutes, some prep work, a few cooking stages (e.g. soups, casseroles, marinated proteins)
-    "full"       — 60+ minutes or genuinely complex techniques (e.g. braises, homemade sauces, multi-component dishes)
 - ingredients_user_has: string[] (ingredients from what the user mentioned they have, with approximate quantities when known — e.g. "2 chicken breasts", "1 cup rice")
 - missing_ingredients: string[] (ingredients the user needs to buy, ALWAYS include the quantity and unit — e.g. "2 onions", "1 tbsp olive oil", "3 cloves garlic", "1 lb ground beef", "1 can diced tomatoes". Never list just "onion" — always "1 onion" or "2 onions".)
 - grocery_categories: object with optional keys: produce, protein, dairy, pantry, frozen, other - each is string[] (use the same quantity-included strings as missing_ingredients)
@@ -76,7 +71,6 @@ Return ONLY a JSON object with this structure:
       "title": "...",
       "why_it_matches": "...",
       "cook_time": "...",
-      "effort_level": "easy",
       "ingredients_user_has": [...],
       "missing_ingredients": [...],
       "grocery_categories": {
