@@ -1,42 +1,42 @@
 const colors = {
   light: {
-    text: "#3D2B1F",
-    tint: "#D4673A",
+    text: "#2C1A12",
+    tint: "#9E6651",
 
-    background: "#FFF8F0",
-    foreground: "#3D2B1F",
+    background: "#F7F3EE",
+    foreground: "#2C1A12",
 
-    card: "#FFFFFF",
-    cardForeground: "#3D2B1F",
+    card: "#FDFAF6",
+    cardForeground: "#2C1A12",
 
-    primary: "#D4673A",
+    primary: "#9E6651",
     primaryForeground: "#FFFFFF",
 
-    secondary: "#FFF0E6",
-    secondaryForeground: "#3D2B1F",
+    secondary: "#EDE8E3",
+    secondaryForeground: "#2C1A12",
 
-    muted: "#F7EBE0",
-    mutedForeground: "#9B7B5E",
+    muted: "#E8E2DB",
+    mutedForeground: "#8A7568",
 
-    accent: "#F7C59F",
-    accentForeground: "#3D2B1F",
+    accent: "#D4C4B0",
+    accentForeground: "#2C1A12",
 
-    destructive: "#C0392B",
+    destructive: "#B84040",
     destructiveForeground: "#FFFFFF",
 
-    border: "#E8D5C0",
-    input: "#E8D5C0",
+    border: "#DDD5CB",
+    input: "#DDD5CB",
 
-    success: "#6AAB7B",
-    successLight: "#E8F5ED",
+    success: "#6B9A72",
+    successLight: "#EBF4EC",
 
-    warning: "#F5A623",
-    warningLight: "#FEF6E4",
+    warning: "#A87840",
+    warningLight: "#F5EDDF",
 
-    tagActive: "#D4673A",
-    tagInactive: "#F7EBE0",
+    tagActive: "#9E6651",
+    tagInactive: "#E8E2DB",
     tagActiveText: "#FFFFFF",
-    tagInactiveText: "#9B7B5E",
+    tagInactiveText: "#8A7568",
   },
 
   radius: 16,

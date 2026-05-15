@@ -385,7 +385,7 @@ export default function FindDinnerScreen() {
           disabled={!canGenerate || isPending}
         >
           <LinearGradient
-            colors={["#E07845", "#C85C2A"]}
+            colors={["#A8674F", "#8B4A37"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.generateBtnInner}
