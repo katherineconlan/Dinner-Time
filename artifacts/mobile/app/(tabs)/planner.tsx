@@ -347,22 +347,19 @@ export default function PlannerScreen() {
             <Text style={styles.statNumber}>{7 - mealsPlanned}</Text>
             <Text style={styles.statLabel}>Days{"\n"}open</Text>
           </View>
-          <Pressable
-            style={{ flex: 1 }}
-            onPress={handleGroceryCardPress}
-            onPressIn={handleGroceryCardPressIn}
-            onPressOut={handleGroceryCardPressOut}
+          <Animated.View
+            style={[{ flex: 1 }, { transform: [{ scale: groceryCardScale }] }]}
           >
-            <Animated.View
-              style={[
-                styles.statCard,
-                { transform: [{ scale: groceryCardScale }] },
-              ]}
+            <Pressable
+              style={[styles.statCard, { flex: 1 }]}
+              onPress={handleGroceryCardPress}
+              onPressIn={handleGroceryCardPressIn}
+              onPressOut={handleGroceryCardPressOut}
             >
               <Text style={styles.statNumber}>{totalMissing}</Text>
               <Text style={styles.statLabel}>Items{"\n"}to grab</Text>
-            </Animated.View>
-          </Pressable>
+            </Pressable>
+          </Animated.View>
         </View>
 
         {/* Days */}
