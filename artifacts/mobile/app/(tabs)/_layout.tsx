@@ -32,8 +32,14 @@ function SavedBadge({ count }: { count: number }) {
 }
 
 function NativeTabLayout() {
+  const colors = useColors();
   return (
-    <NativeTabs>
+    <NativeTabs
+      screenOptions={{
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.mutedForeground,
+      }}
+    >
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "fork.knife", selected: "fork.knife" }} />
         <Label>Find Dinner</Label>
@@ -62,6 +68,7 @@ function ClassicTabLayout() {
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
+        tabBarActiveBackgroundColor: colors.secondary,
         headerShown: false,
         tabBarStyle: {
           position: "absolute",
