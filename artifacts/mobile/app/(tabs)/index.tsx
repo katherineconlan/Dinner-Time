@@ -10,6 +10,7 @@ import {
   Alert,
   Animated,
   Image,
+  Keyboard,
   LayoutAnimation,
   Platform,
   Pressable,
@@ -1042,6 +1043,8 @@ export default function FindDinnerScreen() {
                   multiline
                   numberOfLines={3}
                   returnKeyType="done"
+                  blurOnSubmit
+                  onSubmitEditing={() => Keyboard.dismiss()}
                 />
                 <Text style={styles.inputHint}>Type what you have — or scan a photo of your fridge below</Text>
 
@@ -1180,7 +1183,8 @@ export default function FindDinnerScreen() {
               placeholderTextColor={colors.mutedForeground}
               value={avoid}
               onChangeText={setAvoid}
-              returnKeyType="next"
+              returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
             />
 
             <Text style={[styles.optionalFieldLabel, { marginTop: 22 }]}>
@@ -1193,7 +1197,8 @@ export default function FindDinnerScreen() {
               placeholderTextColor={colors.mutedForeground}
               value={useFirst}
               onChangeText={setUseFirst}
-              returnKeyType="next"
+              returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
             />
 
             <Text style={[styles.optionalFieldLabel, { marginTop: 22 }]}>
@@ -1208,6 +1213,7 @@ export default function FindDinnerScreen() {
               value={prioritize}
               onChangeText={setPrioritize}
               returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
             />
             <Pressable style={styles.suggestionsToggle} onPress={handleToggleSuggestions}>
               <Text style={styles.suggestionsToggleText}>Suggestions</Text>
