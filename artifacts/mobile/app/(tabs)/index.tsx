@@ -815,11 +815,11 @@ export default function FindDinnerScreen() {
       paddingHorizontal: 24,
       justifyContent: "center",
       paddingTop: topPad,
-      paddingBottom: insets.bottom + 80,
+      paddingBottom: insets.bottom + 96,
     },
     landingTop: {
       alignItems: "center",
-      paddingBottom: 36,
+      paddingBottom: 24,
     },
     landingIconWrap: {
       width: 68,
@@ -859,7 +859,7 @@ export default function FindDinnerScreen() {
       backgroundColor: colors.card,
       borderRadius: 20,
       padding: 22,
-      marginBottom: 14,
+      marginBottom: 20,
       borderWidth: 1.5,
       borderColor: colors.border,
       flexDirection: "row",
