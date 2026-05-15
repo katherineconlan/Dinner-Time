@@ -1280,7 +1280,7 @@ export default function FindDinnerScreen() {
               <View style={styles.optionalExpandedContent}>
                 <Text style={styles.optionalFieldLabel}>
                   <Feather name="slash" size={12} color={colors.foreground} />
-                  {"  "}Anything to avoid?
+                  {"  "}What should we avoid?
                 </Text>
                 <TextInput
                   style={styles.optionalInput}
