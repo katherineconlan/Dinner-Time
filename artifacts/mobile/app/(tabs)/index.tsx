@@ -1020,7 +1020,7 @@ export default function FindDinnerScreen() {
             <Feather name="sun" size={30} color={colors.primary} />
           </View>
           <Text style={styles.landingTitle}>Let's make dinner.</Text>
-          <Text style={styles.landingSubtitle}>Simple meal ideas from what you already have.</Text>
+          <Text style={styles.landingSubtitle}>From what you have. Or what you want.</Text>
         </View>
 
         <Text style={styles.landingPrompt}>How do you want to find ideas tonight?</Text>
