@@ -27,10 +27,10 @@ function matchesSearch(recipe: Recipe, query: string): boolean {
   const q = query.toLowerCase();
   return (
     recipe.title.toLowerCase().includes(q) ||
-    recipe.why_it_matches.toLowerCase().includes(q) ||
-    recipe.ingredients_user_has.some((i) => i.toLowerCase().includes(q)) ||
-    recipe.missing_ingredients.some((i) => i.toLowerCase().includes(q)) ||
-    recipe.steps.some((s) => s.toLowerCase().includes(q))
+    (recipe.ingredients_user_has ?? []).some((i) => i.toLowerCase().includes(q)) ||
+    (recipe.missing_ingredients ?? []).some((i) => i.toLowerCase().includes(q)) ||
+    (recipe.steps ?? []).some((s) => s.toLowerCase().includes(q)) ||
+    (recipe.effortLevel?.toLowerCase().includes(q) ?? false)
   );
 }
 
