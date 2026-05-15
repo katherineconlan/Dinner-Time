@@ -34,9 +34,17 @@ function matchesSearch(recipe: Recipe, query: string): boolean {
   );
 }
 
+const EFFORT_CHIP_TO_LABEL: Record<string, string> = {
+  super_easy: "Super Easy",
+  easy: "Easy",
+  medium: "Medium Effort",
+  full: "Full Capacity",
+};
+
 function matchesFilter(recipe: Recipe, filter: string): boolean {
   if (filter === "all") return true;
-  return recipe.effort_level === filter;
+  if (!recipe.effortLevel) return false;
+  return recipe.effortLevel === EFFORT_CHIP_TO_LABEL[filter];
 }
 
 export default function SavedMealsScreen() {

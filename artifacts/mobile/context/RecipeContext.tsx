@@ -21,11 +21,19 @@ export interface Recipe {
   why_it_matches: string;
   cook_time: string;
   effort_level?: "super_easy" | "easy" | "medium" | "full";
+  effortLevel?: "Super Easy" | "Easy" | "Medium Effort" | "Full Capacity";
   ingredients_user_has: string[];
   missing_ingredients: string[];
   grocery_categories: GroceryCategories;
   steps: string[];
 }
+
+const EFFORT_LEVEL_DISPLAY: Record<string, Recipe["effortLevel"]> = {
+  super_easy: "Super Easy",
+  easy: "Easy",
+  medium: "Medium Effort",
+  full: "Full Capacity",
+};
 
 export interface GroceryItem {
   id: string;
@@ -423,7 +431,13 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
   const saveRecipe = useCallback((recipe: Recipe) => {
     setSavedMeals((prev) => {
       if (prev.some((r) => r.title === recipe.title)) return prev;
-      const updated = [recipe, ...prev];
+      const derivedEffortLevel =
+        recipe.effortLevel ??
+        (recipe.effort_level ? EFFORT_LEVEL_DISPLAY[recipe.effort_level] : undefined);
+      const mealToSave: Recipe = derivedEffortLevel
+        ? { ...recipe, effortLevel: derivedEffortLevel }
+        : recipe;
+      const updated = [mealToSave, ...prev];
       AsyncStorage.setItem(SAVED_MEALS_KEY, JSON.stringify(updated));
       return updated;
     });
