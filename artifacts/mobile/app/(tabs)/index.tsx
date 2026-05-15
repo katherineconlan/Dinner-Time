@@ -1348,8 +1348,8 @@ export default function FindDinnerScreen() {
           </View>
         )}
 
-        {/* Generate button (only when not in confirmation flow) */}
-        {!showingConfirmation && (
+        {/* Generate button — hidden while keyboard is open to prevent overlap */}
+        {!showingConfirmation && keyboardPadding === 0 && (
           <Pressable
             style={({ pressed }) => [
               styles.generateBtn,
