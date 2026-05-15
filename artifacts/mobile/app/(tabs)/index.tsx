@@ -819,7 +819,7 @@ export default function FindDinnerScreen() {
     },
     landingTop: {
       alignItems: "center",
-      paddingBottom: 36,
+      paddingBottom: 52,
     },
     landingIconWrap: {
       width: 68,
