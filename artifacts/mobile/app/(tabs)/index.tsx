@@ -91,9 +91,34 @@ export default function FindDinnerScreen() {
   // Landing screen — shown on first open, hidden once user picks a mode
   const [showLanding, setShowLanding] = React.useState(true);
 
+  // "Anything else to know?" outer card expand/collapse (collapsed by default)
+  const [optionalExpanded, setOptionalExpanded] = React.useState(false);
+  const optionalChevronAnim = useRef(new Animated.Value(0)).current;
+
   // "Ingredients to prioritize" suggestions expand/collapse
   const [showSuggestions, setShowSuggestions] = React.useState(false);
   const suggestionChevronAnim = useRef(new Animated.Value(0)).current;
+
+  const handleToggleOptional = () => {
+    if (Platform.OS !== "web") Haptics.selectionAsync();
+    LayoutAnimation.configureNext({
+      duration: 240,
+      create: { type: "easeInEaseOut", property: "opacity" },
+      update: { type: "easeInEaseOut" },
+      delete: { type: "easeInEaseOut", property: "opacity" },
+    });
+    Animated.timing(optionalChevronAnim, {
+      toValue: optionalExpanded ? 0 : 1,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
+    setOptionalExpanded((v) => !v);
+  };
+
+  const optionalChevronRotate = optionalChevronAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "180deg"],
+  });
 
   const handleToggleSuggestions = () => {
     if (Platform.OS !== "web") Haptics.selectionAsync();
@@ -610,13 +635,27 @@ export default function FindDinnerScreen() {
       shadowColor: "#000",
       shadowOpacity: 0,
     },
+    optionalCardToggleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
     optionalCardLabel: {
       fontSize: 13,
       fontFamily: "Inter_600SemiBold",
       color: colors.mutedForeground,
       textTransform: "uppercase",
       letterSpacing: 0.6,
-      marginBottom: 14,
+    },
+    optionalCardHelperText: {
+      fontSize: 12,
+      fontFamily: "Inter_400Regular",
+      color: colors.mutedForeground,
+      marginTop: 5,
+      lineHeight: 17,
+    },
+    optionalExpandedContent: {
+      marginTop: 18,
     },
     optionalFieldLabel: {
       fontSize: 13,
@@ -1198,72 +1237,93 @@ export default function FindDinnerScreen() {
         {/* Optional refinements (only when not in confirmation flow) */}
         {!showingConfirmation && (
           <View style={styles.optionalCard}>
-            <Text style={styles.optionalCardLabel}>Anything else to know?</Text>
-
-            <Text style={styles.optionalFieldLabel}>
-              <Feather name="slash" size={12} color={colors.mutedForeground} />
-              {"  "}Anything to avoid?
-            </Text>
-            <TextInput
-              style={styles.optionalInput}
-              placeholder="onions, mushrooms, spicy food, visible vegetables"
-              placeholderTextColor={colors.mutedForeground}
-              value={avoid}
-              onChangeText={setAvoid}
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
-            />
-
-            <Text style={[styles.optionalFieldLabel, { marginTop: 22 }]}>
-              <Feather name="clock" size={12} color={colors.mutedForeground} />
-              {"  "}What should we use before it goes bad?
-            </Text>
-            <TextInput
-              style={styles.optionalInput}
-              placeholder="spinach and bananas, or that leftover rotisserie chicken"
-              placeholderTextColor={colors.mutedForeground}
-              value={useFirst}
-              onChangeText={setUseFirst}
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
-            />
-
-            <Text style={[styles.optionalFieldLabel, { marginTop: 22 }]}>
-              <Feather name="star" size={12} color={colors.mutedForeground} />
-              {"  "}Ingredients to prioritize:
-            </Text>
-            <Text style={styles.optionalHelperText}>Tell us anything you specifically want to cook with this week.</Text>
-            <TextInput
-              style={styles.optionalInput}
-              placeholder="chicken and salmon, or whatever you want to cook with this week"
-              placeholderTextColor={colors.mutedForeground}
-              value={prioritize}
-              onChangeText={setPrioritize}
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
-            />
-            <Pressable style={styles.suggestionsToggle} onPress={handleToggleSuggestions}>
-              <Text style={styles.suggestionsToggleText}>Suggestions</Text>
-              <Animated.View style={{ transform: [{ rotate: suggestionChevronRotate }] }}>
-                <Feather name="chevron-down" size={14} color={colors.mutedForeground} />
+            {/* Tappable header row — toggles expand/collapse */}
+            <Pressable
+              style={styles.optionalCardToggleRow}
+              onPress={handleToggleOptional}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={styles.optionalCardLabel}>Anything else to know?</Text>
+                {!optionalExpanded && (
+                  <Text style={styles.optionalCardHelperText}>
+                    Optional: avoid ingredients, expiring items, or preferred foods.
+                  </Text>
+                )}
+              </View>
+              <Animated.View style={{ transform: [{ rotate: optionalChevronRotate }], marginLeft: 8 }}>
+                <Feather name="chevron-down" size={16} color={colors.mutedForeground} />
               </Animated.View>
             </Pressable>
 
-            {showSuggestions && (
-              <View style={styles.prioritizeChips}>
-                {PRIORITIZE_CHIPS.map((chip) => {
-                  const parts = prioritize.split(",").map((s) => s.trim()).filter(Boolean);
-                  const active = parts.includes(chip);
-                  return (
-                    <Pressable
-                      key={chip}
-                      style={[styles.prioritizeChip, active && styles.prioritizeChipActive]}
-                      onPress={() => togglePrioritizeChip(chip)}
-                    >
-                      <Text style={[styles.prioritizeChipText, active && styles.prioritizeChipTextActive]}>{chip}</Text>
-                    </Pressable>
-                  );
-                })}
+            {/* Expanded fields */}
+            {optionalExpanded && (
+              <View style={styles.optionalExpandedContent}>
+                <Text style={styles.optionalFieldLabel}>
+                  <Feather name="slash" size={12} color={colors.mutedForeground} />
+                  {"  "}Anything to avoid?
+                </Text>
+                <TextInput
+                  style={styles.optionalInput}
+                  placeholder="onions, mushrooms, spicy food, visible vegetables"
+                  placeholderTextColor={colors.mutedForeground}
+                  value={avoid}
+                  onChangeText={setAvoid}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                />
+
+                <Text style={[styles.optionalFieldLabel, { marginTop: 22 }]}>
+                  <Feather name="clock" size={12} color={colors.mutedForeground} />
+                  {"  "}What should we use before it goes bad?
+                </Text>
+                <TextInput
+                  style={styles.optionalInput}
+                  placeholder="spinach and bananas, or that leftover rotisserie chicken"
+                  placeholderTextColor={colors.mutedForeground}
+                  value={useFirst}
+                  onChangeText={setUseFirst}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                />
+
+                <Text style={[styles.optionalFieldLabel, { marginTop: 22 }]}>
+                  <Feather name="star" size={12} color={colors.mutedForeground} />
+                  {"  "}Ingredients to prioritize:
+                </Text>
+                <Text style={styles.optionalHelperText}>Tell us anything you specifically want to cook with this week.</Text>
+                <TextInput
+                  style={styles.optionalInput}
+                  placeholder="chicken and salmon, or whatever you want to cook with this week"
+                  placeholderTextColor={colors.mutedForeground}
+                  value={prioritize}
+                  onChangeText={setPrioritize}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                />
+                <Pressable style={styles.suggestionsToggle} onPress={handleToggleSuggestions}>
+                  <Text style={styles.suggestionsToggleText}>Suggestions</Text>
+                  <Animated.View style={{ transform: [{ rotate: suggestionChevronRotate }] }}>
+                    <Feather name="chevron-down" size={14} color={colors.mutedForeground} />
+                  </Animated.View>
+                </Pressable>
+
+                {showSuggestions && (
+                  <View style={styles.prioritizeChips}>
+                    {PRIORITIZE_CHIPS.map((chip) => {
+                      const parts = prioritize.split(",").map((s) => s.trim()).filter(Boolean);
+                      const active = parts.includes(chip);
+                      return (
+                        <Pressable
+                          key={chip}
+                          style={[styles.prioritizeChip, active && styles.prioritizeChipActive]}
+                          onPress={() => togglePrioritizeChip(chip)}
+                        >
+                          <Text style={[styles.prioritizeChipText, active && styles.prioritizeChipTextActive]}>{chip}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                )}
               </View>
             )}
           </View>
