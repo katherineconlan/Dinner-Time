@@ -1388,7 +1388,7 @@ export default function FindDinnerScreen() {
                 <Text style={styles.optionalCardLabel}>Anything else to know?</Text>
                 {!optionalExpanded && (
                   <Text style={styles.optionalCardHelperText}>
-                    Optional: avoid ingredients, expiring items, or preferred foods.
+                    Optional: avoid ingredients, use up expiring items, or highlight preferred foods.
                   </Text>
                 )}
               </View>
