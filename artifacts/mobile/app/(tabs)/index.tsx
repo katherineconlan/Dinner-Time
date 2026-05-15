@@ -689,9 +689,9 @@ export default function FindDinnerScreen() {
       borderColor: colors.border,
       paddingHorizontal: 14,
       paddingVertical: 10,
-      fontSize: 14,
+      fontSize: 13,
       fontFamily: "Inter_400Regular",
-      color: colors.foreground,
+      color: "#5C3D2E",
     },
     optionalHelperText: {
       fontSize: 11,
